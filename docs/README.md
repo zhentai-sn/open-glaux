@@ -130,6 +130,7 @@ superseded_by: docs/plans/…       # 从仓库根写起；仅 status 为 supers
 | [20261024-01-tech-mage-vl-fit.zh-CN.md](researches/20261024-01-tech-mage-vl-fit.zh-CN.md) | 2026-10-24 | tech | 微软 Mage-VL 调研与落地评估：连接层可试跑，codec 观测采样优先，流式门控不投入 |
 | [20261024-02-tech-emil-skills-motion-audit.zh-CN.md](researches/20261024-02-tech-emil-skills-motion-audit.zh-CN.md) | 2026-10-24 | tech | Emil Kowalski 前端交互技能集：采纳动效判据与"审查→自包含计划"工序，不采纳 Apple 装饰与动画库；附本仓差距与最坏数据清单 |
 | [20261024-03-tech-mainpath-frontend-audit.zh-CN.md](researches/20261024-03-tech-mainpath-frontend-audit.zh-CN.md) | 2026-10-24 | tech | Focus 主路径前端审查（32 条：HIGH 5 / MEDIUM 18 / LOW 9）：拖拽每帧重算、舞台循环与 OSD 惯性、会话标题无全文途径；含量化基线与分批建议 |
+| [20261029-01-tech-harness-recursive-self-improvement.zh-CN.md](researches/20261029-01-tech-harness-recursive-self-improvement.zh-CN.md) | 2026-10-29 | tech | 递归自我改进的 Agent Harness：方向已成型但重心转向「怎么证明改进是真的」；对 Glaux 的判断是不做第 N 个进化器、做可伪造性最低的评估器，第一缺口是评估成本 |
 | [20261104-01-tech-wevisone-vl-analysis.zh-CN.md](researches/20261104-01-tech-wevisone-vl-analysis.zh-CN.md) | 2026-11-04 | tech | 腾讯 WeVisOne-VL 技术方案解析：坐标 token 化 + `<OBJ>` 挂 9.6M 解码器的统一感知；拒识靠训练而非提示词；六个可借设计点与四条局限 |
 | [20261104-02-research-evaomni-av-benchmark.zh-CN.md](researches/20261104-02-research-evaomni-av-benchmark.zh-CN.md) | 2026-11-04 | research | EvaOmni 视听证据基准：答案+音视频证据区间双输出，C.G. 宽松/B.G. 取 min 严格；答案 79.4% 而 B.G. 35.1%，暴露捷径利用率 |
 
