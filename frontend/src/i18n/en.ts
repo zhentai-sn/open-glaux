@@ -644,6 +644,7 @@ export const en = {
   pack_installing: "Installing {pct}%",
   pack_size: "{mb} MB",
   pack_failed: "Install failed: {reason}",
+  pack_license_hint: "License of this model pack",
   pack_list_error: "Model pack status unavailable",
   reason_plugin_inactive: "plugin not active in this conversation",
   reason_unsupported_focus: "not applicable to the open object",

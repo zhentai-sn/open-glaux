@@ -412,6 +412,8 @@ stateDiagram-v2
 | D-14 | 只允许清单内 URL，且仅 https | 防 SSRF；复用既有 `net-guard` 判定思路 |
 | D-15 | `GLAUX_PACK_PROXY` 为必备能力而非增强项 | 本机 fake-ip 代理环境下 DNS 返回保留段地址，无代理配置即无法判定可达性 |
 | D-16 | 卸载被依赖的运行时返回 409 而非级联卸载 | 级联删除会隐式移除用户显式安装的模型，破坏可预期性 |
+| D-17 | `PackSpec` 增加 `extra_index_url`，用于 torch 的 CPU 轮子 | pypi 上的 `torch` 是 CUDA 版（约 2.5GB）；CPU 版只在 `download.pytorch.org/whl/cpu`，单一 `index_url` 表达不了这个组合。见 SDD 26 D-01 |
+| D-18 | 允许多个 runtime 并存，不把全部依赖塞进同一环境 | 让只装深度估计的用户多背 1GB torch 不合理。runtime 的可复用性指「可被多个 model 依赖」，不意味着只能有一个 |
 
 ## 17. 待确认问题
 

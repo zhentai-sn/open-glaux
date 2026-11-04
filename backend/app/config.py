@@ -211,3 +211,5 @@ PACKS_ROOT = _env_path("GLAUX_PACKS_ROOT", MODELS_ROOT / "packs")
 # （SDD 25 §7.5 D-15）；镜像前缀供内网部署替换 HF 源。
 PACK_PROXY = os.environ.get("GLAUX_PACK_PROXY", "").strip()
 PACK_MIRROR = os.environ.get("GLAUX_PACK_MIRROR", "").strip()
+# 开集检测常驻 worker 的空闲退出秒数（SDD 26 §7.2）：常驻约 1.2GB，久不用就还回去。
+OVD_IDLE_SECONDS = float(os.environ.get("GLAUX_OVD_IDLE_SECONDS", "600") or "600")

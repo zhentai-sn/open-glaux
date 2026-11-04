@@ -2,6 +2,7 @@
 import { langOf, localizeTool, type Bilingual } from "../i18n/prompt-lang.js";
 import type { HarnessTool } from "../pi/harness-registry.js";
 import { createEstimateDepthTool, DEPTH_PACK_ID, ESTIMATE_DEPTH_TOOL_NAME, estimateDepthPrompt, estimateDepthZh } from "../pi/tools/estimate-depth.js";
+import { createDetectObjectsTool, DETECT_OBJECTS_TOOL_NAME, detectObjectsPrompt, detectObjectsZh, OVD_PACK_ID } from "../pi/tools/detect-objects.js";
 import { createRunTaskTool, runTaskZh } from "../pi/tools/run-task.js";
 import { createViewCurrentImageTool, VIEW_CURRENT_IMAGE_TOOL_NAME, VIEW_CURRENT_IMAGE_ZH } from "../pi/tools/view-image.js";
 import { viewRegistryFor } from "../pi/tools/view-registry.js";
@@ -40,6 +41,20 @@ export const imagingPlugin: GlauxPlugin = {
         estimateDepthZh,
       ) as HarnessTool,
       promptFragment: (ctx) => estimateDepthPrompt({ lang: langOf(ctx) }),
+    },
+    {
+      // SDD 26：开集检测，依赖可选组件 detect-yoloe（AGPL-3.0，用户主动安装）。
+      name: DETECT_OBJECTS_TOOL_NAME, effect: "compute", projectScoped: true,
+      requires: { vision: true, pack: OVD_PACK_ID }, supports: (focus) => !!focus,
+      create: (ctx) => localizeTool(
+        createDetectObjectsTool({
+          ...(ctx.viewer ? { viewer: ctx.viewer } : {}),
+          ...(ctx.projectId ? { projectId: ctx.projectId } : {}),
+        }),
+        langOf(ctx),
+        detectObjectsZh,
+      ) as HarnessTool,
+      promptFragment: (ctx) => detectObjectsPrompt({ lang: langOf(ctx) }),
     },
     {
       name: VIEW_CURRENT_IMAGE_TOOL_NAME, effect: "read", projectScoped: true, requires: { vision: true }, supports: (focus) => !!focus,

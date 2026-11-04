@@ -42,25 +42,45 @@
       ]
     },
     {
-      "id": "detect-rtdetr",
+      "id": "ovd-runtime",
+      "type": "runtime",
+      "depends_on": null,
+      "display_name": "开集检测运行时",
+      "description": "torch-cpu + ultralytics + MobileCLIP 的独立环境，仅供开集检测组件使用",
+      "license": "AGPL-3.0",
+      "bytes": 1200000000,
+      "requirements": [
+        "torch==2.14.1+cpu",
+        "torchvision==0.29.1+cpu",
+        "ultralytics==8.4.191",
+        "clip-anytorch==2.6.0",
+        "timm==1.0.30",
+        "ftfy",
+        "regex"
+      ],
+      "index_url": "https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple",
+      "extra_index_url": "https://download.pytorch.org/whl/cpu"
+    },
+    {
+      "id": "detect-yoloe",
       "type": "model",
-      "depends_on": "vision-runtime",
-      "display_name": "目标检测（RT-DETRv2 R18）",
-      "description": "通用目标检测；CPU + OpenVINO 实测约 0.31–0.37 秒/张（640×640）",
-      "license": "Apache-2.0",
-      "bytes": 81057954,
+      "depends_on": "ovd-runtime",
+      "display_name": "开集检测（YOLOE-11S）",
+      "description": "由自然语言类别名驱动的开集目标检测；CPU 实测约 0.65 秒/张（640×640，含词表编码）",
+      "license": "AGPL-3.0",
+      "bytes": 627568635,
       "files": [
         {
-          "name": "model.onnx",
-          "url": "https://huggingface.co/onnx-community/rtdetr_v2_r18vd-ONNX/resolve/main/onnx/model.onnx",
-          "sha256": "583a236ac21c95a7fd94f284fc21485e42355bfef82c27011ba78fbc09ee87e2",
-          "bytes": 81057510
+          "name": "yoloe-11s-seg.pt",
+          "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yoloe-11s-seg.pt",
+          "sha256": "8e439445c87338b79d9ce21dec109f4621e26df67e94d26ea1a98c1e64dce3e3",
+          "bytes": 27803986
         },
         {
-          "name": "preprocessor_config.json",
-          "url": "https://huggingface.co/onnx-community/rtdetr_v2_r18vd-ONNX/resolve/main/preprocessor_config.json",
-          "sha256": "cd38cd59999e7a95d68e487fbe5132df3d4e5c32a0836add57e6126ba0c4eaf1",
-          "bytes": 444
+          "name": "mobileclip_blt.ts",
+          "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/mobileclip_blt.ts",
+          "sha256": "a67804d1b0f07b8b9a20c1761ec0847f34660f5fa338ec70e8f3fce68ed95e54",
+          "bytes": 599764649
         }
       ]
     }

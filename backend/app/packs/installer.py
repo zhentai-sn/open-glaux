@@ -52,6 +52,9 @@ class _Reporter:
     def state(self, **fields: Any) -> None:
         current = reg.read_state(self.pack_id) or {}
         current.update(fields)
+        # 成功后 error 清空，上一次失败的 detail 必须一并消失，否则状态自相矛盾
+        if current.get("error") is None:
+            current.pop("detail", None)
         current["heartbeat_at"] = _now_iso()
         reg.write_state(self.pack_id, current)
 
@@ -108,7 +111,9 @@ def _http_client(proxy: str):
     import httpx
 
     kwargs: dict[str, Any] = {
-        "timeout": httpx.Timeout(60.0, connect=20.0),
+        # GitHub Release 的 CDN 会在长下载中途把速率压到接近 0，单次读等 60s 会误判超时
+        # （572MB 的 mobileclip_blt.ts 实测必现）。read 放宽到 300s，connect 保持紧。
+        "timeout": httpx.Timeout(connect=20.0, read=300.0, write=60.0, pool=60.0),
         "follow_redirects": True,
         "headers": {"User-Agent": "glaux-pack-installer/1"},
     }
@@ -197,6 +202,9 @@ def _install_runtime(spec: reg.PackSpec, reporter: _Reporter) -> None:
 
     if spec.index_url:
         cmd += ["--index-url", spec.index_url]
+    if spec.extra_index_url:
+        # torch 的 CPU 轮子只发在 pytorch 自己的索引上，pypi 同名包是 CUDA 版（约 2.5GB）。
+        cmd += ["--extra-index-url", spec.extra_index_url]
     cmd += list(spec.requirements)
     subprocess.run(cmd, check=True)
     reporter.progress(phase="finalizing", force=True)

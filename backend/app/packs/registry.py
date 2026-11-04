@@ -53,6 +53,7 @@ class PackSpec:
     files: tuple[PackFile, ...] = ()
     requirements: tuple[str, ...] = ()
     index_url: str | None = None
+    extra_index_url: str | None = None
 
 
 def catalog_path() -> Path:
@@ -144,6 +145,7 @@ def _parse_one(raw: Any, seen: dict[str, PackSpec]) -> PackSpec:
     files: tuple[PackFile, ...] = ()
     reqs: tuple[str, ...] = ()
     index_url = raw.get("index_url")
+    extra_index_url = raw.get("extra_index_url")
 
     if ptype == "model":
         _require(
@@ -151,6 +153,7 @@ def _parse_one(raw: Any, seen: dict[str, PackSpec]) -> PackSpec:
             f"pack {pack_id}: model 必须声明 depends_on",
         )
         files = _parse_files(raw.get("files"), pack_id)
+        extra_index_url = None  # 只有 runtime 装依赖，model 不接受索引配置
     else:
         _require(depends_on is None, f"pack {pack_id}: runtime 不应声明 depends_on")
         req_raw = raw.get("requirements")
@@ -161,11 +164,12 @@ def _parse_one(raw: Any, seen: dict[str, PackSpec]) -> PackSpec:
             f"pack {pack_id}: runtime 必须声明非空 requirements",
         )
         reqs = tuple(req_raw)
-        if index_url is not None:
-            _require(
-                isinstance(index_url, str) and index_url.startswith("https://"),
-                f"pack {pack_id}: index_url 仅允许 https",
-            )
+        for field, value in (("index_url", index_url), ("extra_index_url", extra_index_url)):
+            if value is not None:
+                _require(
+                    isinstance(value, str) and value.startswith("https://"),
+                    f"pack {pack_id}: {field} 仅允许 https",
+                )
 
     return PackSpec(
         id=pack_id,
@@ -178,6 +182,7 @@ def _parse_one(raw: Any, seen: dict[str, PackSpec]) -> PackSpec:
         files=files,
         requirements=reqs,
         index_url=index_url,
+        extra_index_url=extra_index_url,
     )
 
 

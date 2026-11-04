@@ -637,6 +637,7 @@ export const zh: Record<I18nKey, string> = {
   pack_installing: "安装中 {pct}%",
   pack_size: "{mb} MB",
   pack_failed: "安装失败：{reason}",
+  pack_license_hint: "该模型组件的许可证",
   pack_list_error: "组件状态不可用",
   reason_plugin_inactive: "插件在当前会话不参与",
   reason_unsupported_focus: "当前打开的对象不适用",

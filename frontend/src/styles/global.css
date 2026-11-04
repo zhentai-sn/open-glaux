@@ -4511,3 +4511,16 @@ button.subagent-head b { overflow: hidden; text-overflow: ellipsis; white-space:
 .ctx-pack-error {
   color: var(--crit);
 }
+/* 许可证徽标：AGPL 这类非项目自身许可必须一眼可见（SDD 26 §15.5） */
+.ctx-pack-license {
+  font-size: var(--font-xs);
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+.ctx-pack-license[data-license^="AGPL"] {
+  border-color: var(--crit);
+  color: var(--crit);
+}

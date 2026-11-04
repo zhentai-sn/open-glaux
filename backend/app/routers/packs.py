@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import queue
 import shutil
@@ -22,6 +24,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from .. import config
 from .. import datasource_registry as dsreg
 from ..packs import installer as installer_mod
+from ..packs import ovd_client
 from ..packs import registry as reg
 from .loopback import require_loopback
 
@@ -118,8 +121,16 @@ class _Runner:
 RUNNER = _Runner()
 
 # 各模型组件的推理入口：脚本名 + 需要就位的权重文件（按通用性可继续加）
-INFER_SCRIPTS: dict[str, str] = {"depth-dav2s": "infer_depth.py"}
+INFER_SCRIPTS: dict[str, str] = {
+    "depth-dav2s": "infer_depth.py",
+    "detect-yoloe": "ovd_worker.py",
+}
 INFER_TIMEOUT_SECONDS = 120
+# 常驻 worker 型组件：走 ovd_client 而不是每次 spawn（SDD 26 §7.2）
+OVD_PACKS = frozenset({"detect-yoloe"})
+MAX_OVD_CLASSES = 10
+DEFAULT_OVD_CONF = 0.15
+OVD_CONF_RANGE = (0.01, 0.95)
 # 推理产物落在项目根下的固定子目录，非隐藏名，文件栏可直接浏览打开。
 OUTPUT_DIR_NAME = "glaux-output"
 
@@ -251,10 +262,13 @@ async def infer_pack(
     request: Request,
     project_id: str | None = None,
     save_name: str | None = None,
+    classes: str | None = None,
+    conf: float | None = None,
 ) -> dict[str, Any]:
     """用已安装的模型组件做一次推理（SDD 25 §7.1 的模型能力出口）。
 
-    请求体为图片原始字节；推理在 vision-runtime 的隔离子进程中完成，主进程不 import onnxruntime。
+    请求体为图片原始字节；推理在运行时组件的隔离子进程中完成，主进程不 import onnxruntime/torch。
+    开集检测（``detect-yoloe``）额外接受 ``classes`` 与 ``conf``，并走常驻 worker（SDD 26 §7.6）。
     """
     spec = _require_spec(pack_id)
     script = INFER_SCRIPTS.get(pack_id)
@@ -276,6 +290,9 @@ async def infer_pack(
     runtime_py = config.venv_python(reg.pack_root(dep_id) / ".venv")
     if not runtime_py.is_file():
         raise HTTPException(409, "运行时解释器缺失")
+    if pack_id in OVD_PACKS:
+        return await _infer_ovd(pack_id, runtime_py, body, project_id, save_name, classes, conf)
+
     model_dir = reg.pack_root(pack_id)
     args = [str(model_dir / f.name) for f in spec.files]
     if len(args) < 2:
@@ -301,6 +318,79 @@ async def infer_pack(
 
         data = base64.b64decode(payload["preview_png_base64"])
         payload["saved_path"] = _save_output(project_id, save_name, data)
+    return payload
+
+
+async def _infer_ovd(
+    pack_id: str,
+    runtime_py: Path,
+    body: bytes,
+    project_id: str | None,
+    save_name: str | None,
+    classes_raw: str | None,
+    conf: float | None,
+) -> dict[str, Any]:
+    """开集检测：解析词表、交给常驻 worker、落盘（SDD 26 §7.3、§7.5）。"""
+    labels = [c.strip() for c in (classes_raw or "").split(",") if c.strip()]
+    if not labels:
+        raise HTTPException(400, "empty_classes：必须提供至少一个类别名")
+    truncated = len(labels) > MAX_OVD_CLASSES
+    labels = labels[:MAX_OVD_CLASSES]
+
+    threshold = DEFAULT_OVD_CONF if conf is None else float(conf)
+    low, high = OVD_CONF_RANGE
+    if not low <= threshold <= high:
+        raise HTTPException(400, f"conf 必须在 {low}–{high} 之间")
+
+    script = Path(__file__).resolve().parents[1] / "packs" / INFER_SCRIPTS[pack_id]
+    with tempfile.TemporaryDirectory(prefix="glaux-ovd-") as tmp:
+        image_path = Path(tmp) / "input.png"
+        out_png = Path(tmp) / "preview.png"
+        image_path.write_bytes(body)
+        try:
+            payload = await ovd_client.get_client().infer(
+                python=str(runtime_py),
+                script=str(script),
+                model_dir=str(reg.pack_root(pack_id)),
+                image_path=str(image_path),
+                classes=labels,
+                conf=threshold,
+                out_png=str(out_png),
+            )
+        except ovd_client.OvdUnavailable as exc:
+            detail = ovd_client.get_client().last_stderr()[-600:]
+            raise HTTPException(503, f"开集检测不可用：{exc}\n{detail}".strip()) from exc
+        # worker 把画框图落到临时目录（避免超长 base64 行走协议），在这里读回成 base64
+        if out_png.is_file():
+            payload["preview_png_base64"] = base64.b64encode(out_png.read_bytes()).decode("ascii")
+        payload.pop("png_path", None)
+
+    if not payload.get("ok"):
+        error = str(payload.get("error") or "unknown")
+        code = 400 if error in {"image_not_found", "decode_failed", "empty_classes"} else 500
+        raise HTTPException(code, f"推理失败：{error}")
+
+    payload.pop("id", None)
+    payload["classes"] = labels
+    payload["conf"] = threshold
+    payload["truncated"] = truncated
+
+    if project_id and payload.get("preview_png_base64"):
+        digest = hashlib.sha1(
+            body + ("|".join(labels)).encode("utf-8") + f"{threshold:.2f}".encode()
+        ).hexdigest()[:8]
+        stem = Path(save_name).stem if save_name else f"detect-{digest}"
+        if not stem or stem.startswith("."):
+            raise HTTPException(400, "输出文件名不合法")
+        png = base64.b64decode(payload["preview_png_base64"])
+        payload["saved_path"] = _save_output(project_id, f"{stem}.png", png)
+        meta = {k: v for k, v in payload.items() if k != "preview_png_base64"}
+        meta["kind"] = "open-vocabulary-detection"
+        payload["saved_meta_path"] = _save_output(
+            project_id,
+            f"{stem}.json",
+            json.dumps(meta, ensure_ascii=False, indent=2).encode("utf-8"),
+        )
     return payload
 
 

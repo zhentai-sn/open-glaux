@@ -106,7 +106,7 @@ export const defaultToolFactory: HarnessToolFactory = (context) => {
     .map((provider) => provider.create(context));
 };
 
-const SYSTEM_PROMPT: Bilingual = {
+export const SYSTEM_PROMPT: Bilingual = {
   en: "You are Glaux's built-in reference assistant for image and video analysis: natural images and video, " +
     "microscopy and pathology, and medical imaging. For medical and pathology images your output supports research, " +
     "not clinical diagnosis. " +

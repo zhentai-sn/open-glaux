@@ -111,4 +111,22 @@ describe("工具提示词归属（SDD 15 §7.1）", () => {
     // 已挂载时才出现
     expect(promptFragmentParts(ctx, new Set(["estimate_depth"]), PLUGINS).map((p) => p.text).join("")).toContain("estimate_depth");
   });
+
+  it("detect_objects 的指引在工具自带的 promptFragment，不在系统提示词", async () => {
+    const { PLUGINS, pluginTools, promptFragmentParts } = await import("../../src/plugins/registry.js");
+    const { SYSTEM_PROMPT } = await import("../../src/pi/harness-registry.js");
+    const tool = pluginTools(PLUGINS).find((t) => t.name === "detect_objects");
+    expect(tool).toBeTruthy();
+    // SDD 26 §7.4：必须在挂载条件里声明包，未装时整段指引随工具一起消失
+    expect(tool!.requires.pack).toBe("detect-yoloe");
+
+    const ctx = { lang: "en" } as unknown as HarnessToolContext;
+    expect(tool!.promptFragment(ctx)).toContain("detect_objects");
+    expect(promptFragmentParts(ctx, new Set<string>(), PLUGINS).map((p) => p.text).join("")).not.toContain("detect_objects");
+    expect(promptFragmentParts(ctx, new Set(["detect_objects"]), PLUGINS).map((p) => p.text).join("")).toContain("detect_objects");
+
+    // 系统提示词是跨能力恒真内容，不得出现任何单个工具名（SDD 26 §15.4 第 16 条）
+    expect(SYSTEM_PROMPT.en).not.toContain("detect_objects");
+    expect(SYSTEM_PROMPT.zh).not.toContain("detect_objects");
+  });
 });

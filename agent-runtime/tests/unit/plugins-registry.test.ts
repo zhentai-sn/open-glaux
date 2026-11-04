@@ -29,6 +29,7 @@ describe("plugin registry", () => {
       run_task: "compute",
       view_current_image: "read",
       estimate_depth: "compute",
+      detect_objects: "compute",
       consult_atlas: "read",
       locate_roi: "compute",
       segment_region: "egress",

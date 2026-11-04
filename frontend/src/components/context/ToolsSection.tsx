@@ -48,6 +48,9 @@ function PackControl({
   if (row.status === "ready") {
     return (
       <span className="ctx-pack" data-pack={packId} data-status="ready">
+        <span className="ctx-pack-license" data-license={row.license} title={t("pack_license_hint")}>
+          {row.license}
+        </span>
         <span className="res-hint">{t("pack_ready")}</span>
         <button type="button" className="ctx-pack-action" onClick={() => onUninstall(packId)}>
           {t("pack_uninstall")}
@@ -67,6 +70,9 @@ function PackControl({
   }
   return (
     <span className="ctx-pack" data-pack={packId} data-status={row.status}>
+      <span className="ctx-pack-license" data-license={row.license} title={t("pack_license_hint")}>
+        {row.license}
+      </span>
       <span className="res-hint">{t("pack_size", { mb })}</span>
       <button type="button" className="ctx-pack-action" onClick={() => onInstall(packId)}>
         {t("pack_install")}

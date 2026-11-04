@@ -105,9 +105,38 @@ def test_catalog_rejects_duplicate_id(tmp_path: Path) -> None:
 def test_shipped_catalog_is_valid() -> None:
     specs = reg.load_catalog()
     ids = [s.id for s in specs]
-    assert ids == ["vision-runtime", "depth-dav2s", "detect-rtdetr"]
+    assert ids == ["vision-runtime", "depth-dav2s", "ovd-runtime", "detect-yoloe"]
+    by_id = {s.id: s for s in specs}
+    runtimes = {s.id for s in specs if s.type == "runtime"}
     models = [s for s in specs if s.type == "model"]
-    assert models and all(s.depends_on == "vision-runtime" for s in models)
+    assert models and all(s.depends_on in runtimes for s in models)
+    assert by_id["depth-dav2s"].depends_on == "vision-runtime"
+    assert by_id["detect-yoloe"].depends_on == "ovd-runtime"
+    # 开集检测的权重是 AGPL-3.0，必须如实标注（SDD 26 §15.5）
+    assert by_id["detect-yoloe"].license == "AGPL-3.0"
+    assert by_id["ovd-runtime"].extra_index_url == "https://download.pytorch.org/whl/cpu"
+
+
+def test_catalog_accepts_extra_index_url(tmp_path: Path) -> None:
+    url = "https://download.pytorch.org/whl/cpu"
+    specs = reg.load_catalog(_catalog(tmp_path, [_runtime_pack(extra_index_url=url)]))
+    assert specs[0].extra_index_url == url
+
+
+def test_catalog_rejects_http_extra_index_url(tmp_path: Path) -> None:
+    with pytest.raises(reg.PacksCatalogError, match="extra_index_url"):
+        reg.load_catalog(
+            _catalog(tmp_path, [_runtime_pack(extra_index_url="http://x.example/")])
+        )
+
+
+def test_catalog_ignores_extra_index_url_on_model(tmp_path: Path) -> None:
+    packs = [
+        _runtime_pack(),
+        _model_pack(extra_index_url="https://download.pytorch.org/whl/cpu"),
+    ]
+    specs = {s.id: s for s in reg.load_catalog(_catalog(tmp_path, packs))}
+    assert specs["demo-model"].extra_index_url is None
 
 
 # --- 状态推导 ---------------------------------------------------------------
@@ -186,13 +215,14 @@ def client(packs_env: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     real_app.dependency_overrides.pop(require_loopback, None)
 
 
-def test_api_lists_three_packs(client: TestClient) -> None:
+def test_api_lists_four_packs(client: TestClient) -> None:
     r = client.get("/packs")
     assert r.status_code == 200
     assert {p["id"] for p in r.json()["packs"]} == {
         "vision-runtime",
         "depth-dav2s",
-        "detect-rtdetr",
+        "ovd-runtime",
+        "detect-yoloe",
     }
 
 
