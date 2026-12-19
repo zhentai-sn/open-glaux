@@ -26,6 +26,7 @@ stateDiagram-v2
 | 编号 | 规范 | 状态 | 负责人 | 更新时间 |
 | --- | --- | --- | --- | --- |
 | 01 | [多组件版本与发布治理](01-version-release-governance.md) | `accepted` | Glaux 项目维护者 | 2026-09-23 |
+| 02 | [单体多包（Monorepo）工作区治理](02-monorepo-workspace/README.md) | `ready`（含 Python/TS 工作区、依赖门禁与发版联动 4 份子规范） | Glaux 项目维护者 | 2026-12-20 |
 
 ## Feature SDD
 
