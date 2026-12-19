@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 840" width="1280" height="840" font-family="'Inter', 'Noto Sans SC', 'Source Han Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title>Glaux 架构</title>
+  <desc>Glaux 系统架构图：L3 智能体适配层与应用层（含 Glaux Agent 与前端画布）、L2 核心环境层、L1 核心数据层，以及通用、科研、医学三类接入模态。</desc>
+
+  <defs>
+    <clipPath id="clip-split-pill">
+      <rect x="976" y="28" width="272" height="40" rx="10"/>
+    </clipPath>
+
+    <style>
+      text {
+        font-family: "Inter", "Noto Sans SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      .mono {
+        font-family: "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+      }
+    </style>
+  </defs>
+
+  <!-- 暖白主画布 -->
+  <rect width="1280" height="840" fill="#FCFCFB"/>
+
+  <!-- ==================== 顶栏 Header (y = 26..126) ==================== -->
+  <rect x="32" y="26" width="232" height="78" rx="12" fill="#141413"/>
+  <g transform="translate(48, 36) scale(3)" shape-rendering="crispEdges">
+    <path fill="#B58BF2" d="M5 4h2v1h-2z M9 4h2v1h-2z M4 5h3v1h-3z M9 5h3v1h-3z M3 6h10v1h-10z M2 7h2v1h-2z M6 7h4v1h-4z M12 7h2v1h-2z M2 8h1v1h-1z M7 8h2v1h-2z M13 8h1v1h-1z M2 9h1v1h-1z M7 9h2v1h-2z M13 9h1v1h-1z M2 10h2v1h-2z M6 10h4v1h-4z M12 10h2v1h-2z M2 11h12v1h-12z M3 12h10v1h-10z M4 13h8v1h-8z M6 14h4v1h-4z"/>
+  </g>
+  <line x1="106" y1="48" x2="106" y2="82" stroke="#34322E" stroke-width="1.2"/>
+  <text x="122" y="74" fill="#FAF9F5" font-size="25" font-weight="700" letter-spacing="4.6">GL<tspan fill="#B58BF2">A</tspan>UX</text>
+
+  <text x="292" y="77" fill="#141413" font-size="34" font-weight="800" letter-spacing="-0.5">Glaux 架构</text>
+
+  <!-- 右上双色分体胶囊 -->
+  <g clip-path="url(#clip-split-pill)">
+    <path d="M 986 28 H 1102 V 68 H 986 A 10 10 0 0 1 976 58 V 38 A 10 10 0 0 1 986 28 Z" fill="#141413"/>
+    <path d="M 1102 28 H 1238 A 10 10 0 0 1 1248 38 V 58 A 10 10 0 0 1 1238 68 H 1102 Z" fill="#7C4DD6"/>
+  </g>
+  <text x="1039" y="54" text-anchor="middle" fill="#FAF9F5" font-size="16" font-weight="700">open-glaux</text>
+  <text x="1175" y="54" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">Env-First</text>
+  <text x="1248" y="96" text-anchor="end" fill="#5C584F" font-size="16" font-weight="600">系统架构</text>
+
+  <line x1="32" y1="126" x2="1248" y2="126" stroke="#141413" stroke-width="2"/>
+
+  <!-- ==================== L3：智能体适配层 + 应用层 (y = 148..296) ==================== -->
+  <g id="layer-l3">
+    <!-- L3-A：智能体适配层 -->
+    <rect x="32" y="148" width="428" height="148" rx="14" fill="#F3F2EE"/>
+    <rect x="52" y="162" width="56" height="26" rx="6" fill="#7C4DD6"/>
+    <text x="80" y="180" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">L3-A</text>
+    <text x="120" y="181" fill="#141413" font-size="18" font-weight="800">智能体适配层</text>
+
+    <!-- 外部智能体（一等能力，紫色描边高亮） -->
+    <rect x="52" y="198" width="388" height="84" rx="10" fill="#FCFCFB" stroke="#7C4DD6" stroke-width="2"/>
+    <text x="68" y="222" fill="#141413" font-size="16" font-weight="800">外部智能体接入</text>
+    <rect x="346" y="206" width="80" height="22" rx="5" fill="#7C4DD6"/>
+    <text x="386" y="221" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">一等能力</text>
+    <text x="68" y="247" fill="#141413" font-size="12.5" font-weight="600">DeepSeek Harness · Claude Code · Codex · OpenCode</text>
+    <text x="68" y="269" class="mono" fill="#7C4DD6" font-size="12" font-weight="700">MCP Server · REST · Canvas Control</text>
+
+    <!-- 横向直控画布双向连线 (x = 460..524) -->
+    <line x1="470" y1="240" x2="514" y2="240" stroke="#7C4DD6" stroke-width="2.2"/>
+    <polygon points="464,240 473,235 473,245" fill="#7C4DD6"/>
+    <polygon points="520,240 511,235 511,245" fill="#7C4DD6"/>
+    <text x="492" y="225" text-anchor="middle" fill="#7C4DD6" font-size="12" font-weight="700">直控画布</text>
+
+    <!-- L3-B：应用层（Glaux Agent 最左 + 多模态查看器 + 建议态审校与轨迹） -->
+    <rect x="524" y="148" width="724" height="148" rx="14" fill="#F3F2EE"/>
+    <rect x="544" y="162" width="56" height="26" rx="6" fill="#7C4DD6"/>
+    <text x="572" y="180" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">L3-B</text>
+    <text x="612" y="181" fill="#141413" font-size="18" font-weight="800">应用层（Glaux Agent 与前端画布）</text>
+
+    <!-- 应用卡 1（最左侧）：Glaux Agent -->
+    <rect x="544" y="198" width="218" height="84" rx="10" fill="#FCFCFB" stroke="#DEDCD2" stroke-width="1.2"/>
+    <text x="558" y="222" fill="#141413" font-size="15.5" font-weight="800">Glaux Agent</text>
+    <text x="558" y="246" fill="#5C584F" font-size="12.5" font-weight="500">本地对话 · 工具循环 · 会话</text>
+    <text x="558" y="268" class="mono" fill="#8C867A" font-size="11.5" font-weight="600">agent-runtime · 模型无关</text>
+
+    <!-- 应用卡 2：多模态查看器 -->
+    <rect x="777" y="198" width="218" height="84" rx="10" fill="#FCFCFB" stroke="#DEDCD2" stroke-width="1.2"/>
+    <text x="791" y="222" fill="#141413" font-size="15.5" font-weight="800">多模态查看器</text>
+    <text x="791" y="246" fill="#5C584F" font-size="12.5" font-weight="500">2D / 3D 体数据 / WSI / 视频</text>
+    <text x="791" y="268" class="mono" fill="#8C867A" font-size="11.5" font-weight="600">Cornerstone · OpenSeadragon</text>
+
+    <!-- 应用卡 3：建议态审校与轨迹 -->
+    <rect x="1010" y="198" width="218" height="84" rx="10" fill="#FCFCFB" stroke="#DEDCD2" stroke-width="1.2"/>
+    <text x="1024" y="222" fill="#141413" font-size="15.5" font-weight="800">建议态审校与轨迹</text>
+    <text x="1024" y="246" fill="#5C584F" font-size="12.5" font-weight="500">标注确认 · 修订 · 证据定位</text>
+    <text x="1024" y="268" class="mono" fill="#8C867A" font-size="11.5" font-weight="600">HITL Review · Trajectory</text>
+  </g>
+
+  <!-- ==================== 层间流向：L3 <-> L2 (y = 296..348) ==================== -->
+  <g id="flow-l3-l2">
+    <!-- L3-A 智能体适配层 <-> L2 环境层（主干紫色双向） -->
+    <line x1="246" y1="306" x2="246" y2="338" stroke="#7C4DD6" stroke-width="2.2"/>
+    <polygon points="246,299 241,308 251,308" fill="#7C4DD6"/>
+    <polygon points="246,345 241,336 251,336" fill="#7C4DD6"/>
+    <text x="262" y="327" fill="#7C4DD6" font-size="14" font-weight="700">MCP 直连（观测 · 工具 · 画布指令）</text>
+
+    <!-- L3-B 应用层 <-> L2 环境层（暖黑双向） -->
+    <line x1="886" y1="306" x2="886" y2="338" stroke="#141413" stroke-width="2"/>
+    <polygon points="886,299 881,308 891,308" fill="#141413"/>
+    <polygon points="886,345 881,336 891,336" fill="#141413"/>
+    <text x="902" y="327" fill="#5C584F" font-size="14" font-weight="600">焦点同步 · 建议态 · 工具调用与回显</text>
+  </g>
+
+  <!-- ==================== L2：环境层（唯一深黑 Hero 高亮层, y = 348..496） ==================== -->
+  <g id="layer-l2">
+    <rect x="32" y="348" width="1216" height="148" rx="14" fill="#141413"/>
+
+    <!-- 左侧层标锚点 -->
+    <rect x="56" y="372" width="64" height="36" rx="9" fill="#B58BF2"/>
+    <text x="88" y="397" text-anchor="middle" fill="#141413" font-size="18" font-weight="800">L2</text>
+    <text x="56" y="438" fill="#FAF9F5" font-size="24" font-weight="800">环境层</text>
+    <text x="56" y="464" class="mono" fill="#B58BF2" font-size="12" font-weight="700">CORE HARNESS</text>
+
+    <!-- 能力块 1：协议与画布总线 -->
+    <rect x="216" y="368" width="238" height="108" rx="10" fill="#1E1D1B" stroke="#34322E" stroke-width="1"/>
+    <text x="234" y="399" fill="#B58BF2" font-size="17" font-weight="800">协议与画布总线</text>
+    <text x="234" y="427" class="mono" fill="#FAF9F5" font-size="12.5" font-weight="600">MCP Server · REST · SSE</text>
+    <text x="234" y="453" fill="#D8D4C8" font-size="12.5" font-weight="500">外部 Agent 读写焦点与叠加层</text>
+
+    <!-- 能力块 2：观测空间 -->
+    <rect x="472" y="368" width="238" height="108" rx="10" fill="#1E1D1B" stroke="#34322E" stroke-width="1"/>
+    <text x="490" y="399" fill="#B58BF2" font-size="17" font-weight="800">观测空间</text>
+    <text x="490" y="427" fill="#FAF9F5" font-size="13" font-weight="600">按区 / 层级 / 帧无损取图</text>
+    <text x="490" y="453" fill="#D8D4C8" font-size="12.5" font-weight="500">视图 ↔ 像素 ↔ 物理坐标换算</text>
+
+    <!-- 能力块 3：算法与工具执行 -->
+    <rect x="728" y="368" width="238" height="108" rx="10" fill="#1E1D1B" stroke="#34322E" stroke-width="1"/>
+    <text x="746" y="399" fill="#B58BF2" font-size="17" font-weight="800">算法与工具执行</text>
+    <text x="746" y="427" fill="#FAF9F5" font-size="13" font-weight="600">分割 · 检测 · 带单位物理测量</text>
+    <text x="746" y="453" fill="#D8D4C8" font-size="12.5" font-weight="500">专用模型隔离运行 · 同输入同结果</text>
+
+    <!-- 能力块 4：验证器 -->
+    <rect x="984" y="368" width="238" height="108" rx="10" fill="#1E1D1B" stroke="#34322E" stroke-width="1"/>
+    <text x="1002" y="399" fill="#B58BF2" font-size="17" font-weight="800">验证器</text>
+    <text x="1002" y="427" fill="#FAF9F5" font-size="13" font-weight="600">像素溯源 · 重跑一致性校验</text>
+    <text x="1002" y="453" fill="#D8D4C8" font-size="12.5" font-weight="500">指标评测 · 结论可审计复核</text>
+  </g>
+
+  <!-- ==================== 层间流向：L2 <-> L1 (y = 496..544) ==================== -->
+  <g id="flow-l2-l1">
+    <line x1="640" y1="506" x2="640" y2="534" stroke="#141413" stroke-width="2"/>
+    <polygon points="640,499 635,508 645,508" fill="#141413"/>
+    <polygon points="640,541 635,532 645,532" fill="#141413"/>
+    <text x="658" y="525" fill="#5C584F" font-size="14" font-weight="600">统一对象协议 · 物理标定 · 建议态读写 · 图谱检索</text>
+  </g>
+
+  <!-- ==================== L1：数据层（核心数据底座, y = 544..662） ==================== -->
+  <g id="layer-l1">
+    <rect x="32" y="544" width="1216" height="118" rx="14" fill="#F3F2EE"/>
+
+    <!-- 左侧层标锚点 -->
+    <rect x="56" y="562" width="64" height="34" rx="9" fill="#7C4DD6"/>
+    <text x="88" y="586" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="800">L1</text>
+    <text x="56" y="622" fill="#141413" font-size="24" font-weight="800">数据层</text>
+    <text x="56" y="644" class="mono" fill="#7C4DD6" font-size="12" font-weight="700">CORE DATA</text>
+
+    <!-- 数据块 1：统一视觉对象与标定 -->
+    <rect x="216" y="560" width="322" height="86" rx="10" fill="#FCFCFB" stroke="#DEDCD2" stroke-width="1.2"/>
+    <text x="234" y="586" fill="#141413" font-size="16" font-weight="800">统一视觉对象与物理标定</text>
+    <text x="234" y="610" fill="#141413" font-size="13" font-weight="600">ObjectMeta · 像素 / 体素间距 · 帧轴</text>
+    <text x="234" y="632" fill="#8C867A" font-size="12" font-weight="600">零拷贝按需登记 · 原始文件留在本机</text>
+
+    <!-- 数据块 2：标注与建议态状态机 -->
+    <rect x="558" y="560" width="322" height="86" rx="10" fill="#FCFCFB" stroke="#DEDCD2" stroke-width="1.2"/>
+    <text x="576" y="586" fill="#141413" font-size="16" font-weight="800">标注与建议态状态机</text>
+    <text x="576" y="610" fill="#141413" font-size="13" font-weight="600">bbox · polygon · mask · 标签与度量</text>
+    <text x="576" y="632" fill="#8C867A" font-size="12" font-weight="600">suggested → accepted 可审计流转</text>
+
+    <!-- 数据块 3：项目工作区与图谱 -->
+    <rect x="900" y="560" width="322" height="86" rx="10" fill="#FCFCFB" stroke="#DEDCD2" stroke-width="1.2"/>
+    <text x="918" y="586" fill="#141413" font-size="16" font-weight="800">项目工作区与图谱（Atlas）</text>
+    <text x="918" y="610" fill="#141413" font-size="13" font-weight="600">本地项目目录 · 数据源注册表</text>
+    <text x="918" y="632" fill="#8C867A" font-size="12" font-weight="600">人工整理的图文案例库（LanceDB）</text>
+  </g>
+
+  <!-- ==================== 层间流向：接入模态 -> L1 (y = 662..704) ==================== -->
+  <g id="flow-modalities-l1">
+    <line x1="228" y1="702" x2="228" y2="672" stroke="#141413" stroke-width="2"/>
+    <polygon points="228,665 223,674 233,674" fill="#141413"/>
+
+    <line x1="640" y1="702" x2="640" y2="672" stroke="#141413" stroke-width="2"/>
+    <polygon points="640,665 635,674 645,674" fill="#141413"/>
+
+    <line x1="1052" y1="702" x2="1052" y2="672" stroke="#141413" stroke-width="2"/>
+    <polygon points="1052,665 1047,674 1057,674" fill="#141413"/>
+
+    <text x="656" y="689" fill="#5C584F" font-size="14" font-weight="600">多模态 Source 适配器（格式解码 · 物理尺度注入）</text>
+  </g>
+
+  <!-- ==================== 接入模态（通用 · 科研 · 医学, y = 704..812） ==================== -->
+  <g id="layer-modalities">
+    <!-- 通用模态 -->
+    <rect x="32" y="704" width="392" height="108" rx="12" fill="#F3F2EE"/>
+    <rect x="52" y="720" width="52" height="26" rx="6" fill="#7C4DD6"/>
+    <text x="78" y="738" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">通用</text>
+    <text x="116" y="739" fill="#141413" font-size="18" font-weight="800">通用图像与视频</text>
+    <text x="52" y="768" class="mono" fill="#141413" font-size="12.5" font-weight="600">PNG · JPEG · WebP · MP4（音画时间轴）</text>
+    <text x="52" y="792" fill="#5C584F" font-size="12.5" font-weight="500">自然影像 · 工业视觉 · 遥感高分 · 文档与图表</text>
+
+    <!-- 科研模态 -->
+    <rect x="444" y="704" width="392" height="108" rx="12" fill="#F3F2EE"/>
+    <rect x="464" y="720" width="52" height="26" rx="6" fill="#7C4DD6"/>
+    <text x="490" y="738" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">科研</text>
+    <text x="528" y="739" fill="#141413" font-size="18" font-weight="800">显微与病理全切片</text>
+    <text x="464" y="768" class="mono" fill="#141413" font-size="12.5" font-weight="600">TIFF · OME-TIFF · SVS · NDPI · MRXS</text>
+    <text x="464" y="792" fill="#5C584F" font-size="12.5" font-weight="500">明场 / 荧光多通道 · z-stack · 延时 · GB 级金字塔</text>
+
+    <!-- 医学模态 -->
+    <rect x="856" y="704" width="392" height="108" rx="12" fill="#F3F2EE"/>
+    <rect x="876" y="720" width="52" height="26" rx="6" fill="#7C4DD6"/>
+    <text x="902" y="738" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">医学</text>
+    <text x="940" y="739" fill="#141413" font-size="18" font-weight="800">医学影像（科研回顾）</text>
+    <text x="876" y="768" class="mono" fill="#141413" font-size="12.5" font-weight="600">DICOM · NIfTI · 超声 Cine · 3D 体数据</text>
+    <text x="876" y="792" fill="#5C584F" font-size="12.5" font-weight="500">超声 · X 线 · CT · MRI · 2D / 动态 / 3D</text>
+  </g>
+</svg>
