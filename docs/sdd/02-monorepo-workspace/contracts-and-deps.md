@@ -1,12 +1,12 @@
 ---
 kind: living
-status: ready
+status: implemented
 title: 公共工程规范 02-C · 跨包依赖方向、预留包位与自动化门禁
 ---
 
 # 跨包依赖方向、预留包位与自动化门禁
 
-> 所属规范：[公共工程规范 02 · 单体多包工作区治理](README.md) · 状态：`ready`
+> 所属规范：[公共工程规范 02 · 单体多包工作区治理](README.md) · 状态：`implemented`
 
 ---
 
@@ -122,7 +122,7 @@ Backend（Python Pydantic）与前端/运行时（TypeScript）之间暂不引�
 
 ## 6. 本专题验收检查项
 
-- [ ] `apps/mcp-server/README.md` 占位文档已落位，明确 `L3-A` 包边界与禁止耦合规则。
-- [ ] `scripts/ci/check-workspace-deps.mjs` 已实现并接入 `make test` 与 CI，覆盖 **DEP-1 ～ DEP-8** 与 `sys.path` 禁令。
-- [ ] 为 `check-workspace-deps.mjs` 提供正反例自动化测试（模拟跨应用导入、`launcher` 新增三方依赖、`backend` 出现 `sys.path.insert` 时均能稳定拦截）。
-- [ ] `scripts/ci/check-modality-literals.sh --strict` 适配新路径后门禁总数仍为 `0`。
+- [x] `apps/mcp-server/README.md` 占位文档已落位，明确 `L3-A` 包边界与禁止耦合规则。
+- [x] `scripts/ci/check-workspace-deps.mjs` 已实现并接入 `make test` 与 CI，覆盖 **DEP-1 ～ DEP-8** 与 `sys.path` 禁令。
+- [x] 为 `check-workspace-deps.mjs` 提供正反例自动化测试（`scripts/ci/test_workspace_deps.mjs`，4/4 通过）。
+- [x] `scripts/ci/check-modality-literals.sh --strict` 适配新路径后门禁总数仍为 `0`。

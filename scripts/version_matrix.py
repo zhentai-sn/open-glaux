@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""读取并校验 Glaux 整体与组件版本事实源。"""
+"""读取并校验 Glaux 整体与组件版本事实源（SDD 01 / SDD 02）。"""
 
 from __future__ import annotations
 
@@ -18,6 +18,18 @@ SEMVER = re.compile(
     r"(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$"
 )
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+
+PNPM_REQUIRED_IMPORTERS: tuple[str, ...] = (
+    "apps/frontend",
+    "apps/agent-runtime",
+    "packages/contracts",
+)
+STALE_LOCKFILES: tuple[str, ...] = (
+    "apps/frontend/package-lock.json",
+    "apps/agent-runtime/package-lock.json",
+    "apps/backend/uv.lock",
+    "packages/science-core/uv.lock",
+)
 
 
 class VersionMatrixError(ValueError):
@@ -44,21 +56,6 @@ def _read_pyproject_version(path: Path) -> str:
     return project["version"]
 
 
-def _read_package_lock_version(path: Path) -> str:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    root_version = data.get("version")
-    packages = data.get("packages")
-    root_package = packages.get("") if isinstance(packages, dict) else None
-    package_version = root_package.get("version") if isinstance(root_package, dict) else None
-    if not isinstance(root_version, str) or not isinstance(package_version, str):
-        raise ValueError("missing generated root package version")
-    if root_version != package_version:
-        raise ValueError(
-            f"generated package versions disagree: {root_version!r} != {package_version!r}"
-        )
-    return root_version
-
-
 def _read_uv_lock_version(path: Path, package_name: str) -> str:
     data = tomllib.loads(path.read_text(encoding="utf-8"))
     packages = data.get("package")
@@ -74,6 +71,21 @@ def _read_uv_lock_version(path: Path, package_name: str) -> str:
     return versions[0]
 
 
+def _check_pnpm_lock_importers(path: Path, required: tuple[str, ...]) -> None:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as error:
+        raise VersionMatrixError(f"pnpm lock: cannot read {path}: {error}") from error
+    if not re.search(r"^importers:\s*$", text, re.M):
+        raise VersionMatrixError(f"pnpm lock: missing 'importers:' section in {path}")
+    for importer in required:
+        pattern = rf"^  ['\"]?{re.escape(importer)}['\"]?:\s*$"
+        if not re.search(pattern, text, re.M):
+            raise VersionMatrixError(
+                f"pnpm lock: workspace importer {importer!r} is not registered in {path}"
+            )
+
+
 def _read_version(scope: str, path: Path, reader: Callable[[Path], str]) -> str:
     try:
         version = reader(path)
@@ -87,33 +99,32 @@ def _read_version(scope: str, path: Path, reader: Callable[[Path], str]) -> str:
 def load_version_matrix(root: Path = REPOSITORY_ROOT) -> dict[str, str]:
     sources: tuple[tuple[str, Path, Callable[[Path], str]], ...] = (
         ("product", root / "VERSION", _read_text),
-        ("frontend", root / "frontend/package.json", _read_json_version),
-        ("backend", root / "backend/pyproject.toml", _read_pyproject_version),
-        ("agent-runtime", root / "agent-runtime/package.json", _read_json_version),
-        ("science-core", root / "science-core/pyproject.toml", _read_pyproject_version),
+        ("frontend", root / "apps/frontend/package.json", _read_json_version),
+        ("backend", root / "apps/backend/pyproject.toml", _read_pyproject_version),
+        ("agent-runtime", root / "apps/agent-runtime/package.json", _read_json_version),
+        ("science-core", root / "packages/science-core/pyproject.toml", _read_pyproject_version),
     )
     matrix = {scope: _read_version(scope, path, reader) for scope, path, reader in sources}
-    replicas: tuple[tuple[str, Path, Callable[[Path], str]], ...] = (
-        ("frontend", root / "frontend/package-lock.json", _read_package_lock_version),
-        (
-            "backend",
-            root / "backend/uv.lock",
-            lambda path: _read_uv_lock_version(path, "glaux-backend"),
-        ),
-        ("agent-runtime", root / "agent-runtime/package-lock.json", _read_package_lock_version),
-        (
-            "science-core",
-            root / "science-core/uv.lock",
-            lambda path: _read_uv_lock_version(path, "glaux-core"),
-        ),
-    )
-    for scope, path, reader in replicas:
-        replica = _read_version(f"{scope} lock", path, reader)
+
+    for stale in STALE_LOCKFILES:
+        stale_path = root / stale
+        if stale_path.exists():
+            raise VersionMatrixError(f"stale sub-package lockfile must be removed: {stale_path}")
+
+    root_uv_lock = root / "uv.lock"
+    for scope, package_name in (("backend", "glaux-backend"), ("science-core", "glaux-core")):
+        replica = _read_version(
+            f"{scope} lock",
+            root_uv_lock,
+            lambda path, name=package_name: _read_uv_lock_version(path, name),
+        )
         if replica != matrix[scope]:
             raise VersionMatrixError(
-                f"{scope}: generated lock version {replica!r} in {path} "
+                f"{scope}: generated lock version {replica!r} in {root_uv_lock} "
                 f"does not match source version {matrix[scope]!r}"
             )
+
+    _check_pnpm_lock_importers(root / "pnpm-lock.yaml", PNPM_REQUIRED_IMPORTERS)
     return matrix
 
 

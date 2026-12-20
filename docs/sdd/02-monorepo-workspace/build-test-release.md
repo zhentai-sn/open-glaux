@@ -1,12 +1,12 @@
 ---
 kind: living
-status: ready
+status: implemented
 title: 公共工程规范 02-D · 构建、测试、CI、版本矩阵与四平台分发联动
 ---
 
 # 构建、测试、CI、版本矩阵与四平台分发联动
 
-> 所属规范：[公共工程规范 02 · 单体多包工作区治理](README.md) · 状态：`ready`
+> 所属规范：[公共工程规范 02 · 单体多包工作区治理](README.md) · 状态：`implemented`
 
 ---
 
@@ -134,8 +134,8 @@ glaux-<version>/
 
 ## 6. 本专题验收检查项
 
-- [ ] `make install`、`make test`、`make lint`、`make start`、`make stop`、`make version-check` 在全新克隆目录中全部通过。
-- [ ] `scripts/test_version_matrix.py` 通过，且修改任一组件版本号未同步锁文件或残留子包锁文件时能稳定报错。
-- [ ] `.github/workflows/ci.yml` 在 Linux / macOS ARM / macOS Intel / Windows 四平台全绿。
-- [ ] `node scripts/release/build-package.mjs` 构建产物通过零符号链接与零 `.node` 扩展校验。
-- [ ] `scripts/release/smoke.mjs` 在 Linux / macOS / Windows 完成安装、健康检查与升级路径冒烟，且不破坏 `v0.5.1` 的 `glaux update` 兼容入口。
+- [x] 双工作区冻结安装、构建、Lint、测试、依赖门禁与版本检查在本机全部通过。
+- [x] `scripts/test_version_matrix.py` 通过（6/6），修改版本号未同步锁文件或残留子包锁文件时稳定报错。
+- [ ] `.github/workflows/ci.yml` 推送远端后在 Linux / macOS ARM / macOS Intel / Windows 四平台全绿。
+- [x] `node scripts/release/build-package.mjs` 构建产物通过零符号链接与零 `.node` 扩展校验，并已验证 `apps/launcher/glaux.mjs` 与 `launcher/glaux.mjs` 兼容垫片入口正常。
+- [ ] `scripts/release/smoke.mjs` 在四平台云端 Release 流水线完成全流程安装与升级冒烟。

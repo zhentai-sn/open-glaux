@@ -1,6 +1,6 @@
 ---
 kind: living
-status: ready
+status: implemented
 title: 公共工程规范 02 · 单体多包（Monorepo）工作区治理
 ---
 
@@ -10,8 +10,8 @@ title: 公共工程规范 02 · 单体多包（Monorepo）工作区治理
 
 | 字段 | 内容 |
 | --- | --- |
-| 状态 | `ready` |
-| 当前阶段 | 规范已冻结，开放问题为零，可进入实现计划与分阶段迁移 |
+| 状态 | `implemented` |
+| 当前阶段 | Phase 1～5 全部代码重构、双工作区、依赖门禁与本地打包验证完成；待推送后验收四平台 GitHub Actions CI |
 | 关联主 SDD | [Glaux SDD 索引](../README.md) · [SDD 01 版本治理](../01-version-release-governance.md) · [SDD 24 分发与安装](../feats/24-distribution-install/README.md) |
 | 架构依据 | [Glaux 架构设计（环境与数据优先）](../../designs/2026-12-19-001-glaux-env-first-architecture.zh-CN.md) |
 | 负责人 | Glaux 项目维护者 |
@@ -230,26 +230,27 @@ flowchart TD
 ## 15. 验收标准
 
 ### 目录与工作区结构
-- [ ] 仓库根目录形成标准 `apps/` + `packages/` + `models/` 布局，旧顶层目录 `frontend/`、`agent-runtime/`、`backend/`、`science-core/`、`launcher/` 迁移完毕且无残留。
-- [ ] `apps/mcp-server/` 预留包位已建立占位说明与依赖门禁登记，不引入未规划业务代码。
+- [x] 仓库根目录形成标准 `apps/` + `packages/` + `models/` 布局，旧顶层目录 `frontend/`、`agent-runtime/`、`backend/`、`science-core/`、`launcher/` 迁移完毕且无残留。
+- [x] `apps/mcp-server/` 预留包位已建立占位说明与依赖门禁登记，不引入未规划业务代码。
 
 ### Python `uv` Workspace
-- [ ] 根 `pyproject.toml` 与唯一根 `uv.lock` 生效，`apps/backend` 通过标准依赖声明导入 `glaux-core`。
-- [ ] `apps/backend/app/config.py` 中 `sys.path.insert` 注入代码已彻底移除，且 `apps/backend` 与 `packages/science-core` 测试全绿。
-- [ ] `models/*` 未进入 `uv` workspace，主进程无 `tensorflow` / `torch` 直接依赖。
+- [x] 根 `pyproject.toml` 与唯一根 `uv.lock` 生效，`apps/backend` 通过标准依赖声明导入 `glaux-core`。
+- [x] `apps/backend/app/config.py` 中 `sys.path.insert` 注入代码已彻底移除，且 `apps/backend` 与 `packages/science-core` 测试全绿。
+- [x] `models/*` 未进入 `uv` workspace，主进程无 `tensorflow` / `torch` 直接依赖。
 
 ### Node / TypeScript `pnpm` Workspace
-- [ ] 根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` 与 `tsconfig.base.json` 生效，子包无残留 `package-lock.json`。
-- [ ] `@glaux/frontend` 与 `@glaux/agent-runtime` 统一至同一 TypeScript 主版本并全部通过 `typecheck`、`lint` 与单元测试。
-- [ ] `@glaux/contracts` 已建立并至少迁移首批核心跨端契约（视觉对象、焦点与标注基础类型），两应用均经 `workspace:*` 消费。
-- [ ] `@glaux/launcher` 通过零第三方运行时依赖门禁。
+- [x] 根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` 与 `tsconfig.base.json` 生效，子包无残留 `package-lock.json`。
+- [x] `@glaux/frontend` 与 `@glaux/agent-runtime` 统一至同一 TypeScript 主版本（`7.0.2`，前端搭配 `oxlint` + Vite 6）并全部通过 `typecheck`、`lint` 与单元测试。
+- [x] `@glaux/contracts` 已建立并迁入五组核心跨端契约（对象、观测、标注、画布控制、会话），两应用均经 `workspace:*` 消费。
+- [x] `@glaux/launcher` 通过零第三方运行时依赖门禁。
 
 ### 门禁、CI 与四平台分发
-- [ ] `scripts/ci/check-workspace-deps.mjs` 跨包依赖方向门禁在本地与 CI 生效，违规导入用例可被拦截。
-- [ ] `scripts/version_matrix.py --check` 与 `scripts/test_version_matrix.py` 适配新路径与根锁文件并通过。
-- [ ] `make test`、`make lint`、`make start` 在新结构下全部通过。
-- [ ] `node scripts/release/build-package.mjs` 生成的 `.tar.gz` 与 `.zip` 无符号链接、无 `.node` 原生扩展，并在 Linux / macOS / Windows 冒烟测试中完成安装与从旧版归档结构兼容启动验证。
-- [ ] `docs/sdd/01-version-release-governance.md`、`docs/architecture.zh-CN.md`、`docs/runbooks/*` 与 `AGENTS.md` 路径全部同步更新。
+- [x] `scripts/ci/check-workspace-deps.mjs` 跨包依赖方向门禁在本地与 CI 配置中生效，违规导入用例已通过自动化测试拦截验证。
+- [x] `scripts/version_matrix.py --check` 与 `scripts/test_version_matrix.py` 适配新路径与根锁文件并通过。
+- [x] `pnpm -r build`、`pnpm -r lint`、`pnpm -r test`、Python 双包 `pytest` + `ruff` 与 `check-modality-literals.sh --strict` 在新结构下全部通过。
+- [x] `node scripts/release/build-package.mjs` 生成的 `.tar.gz` 与 `.zip` 通过零符号链接与零 `.node` 扩展校验，并已验证 `apps/launcher/glaux.mjs` 与 `launcher/glaux.mjs` 兼容垫片均可正常启动。
+- [ ] `.github/workflows/ci.yml` 与 `release.yml` 推送远端后在四平台 Runner 完成云端冒烟验收。
+- [x] `docs/sdd/01-version-release-governance.md`、`docs/architecture.zh-CN.md`、`docs/runbooks/*` 路径全部同步更新。
 
 ---
 

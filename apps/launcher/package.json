@@ -1,0 +1,14 @@
+{
+  "name": "@glaux/launcher",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency local launcher for Glaux (SDD 24)",
+  "scripts": {
+    "build": "node --check glaux.mjs",
+    "lint": "node --check glaux.mjs",
+    "typecheck": "node --check glaux.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {}
+}

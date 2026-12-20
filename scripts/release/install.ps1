@@ -196,13 +196,13 @@ try {
 
   # -------------------------------------------------------------- 5-6. Python, command, start
   Step "Setting up Glaux $version"
-  & $nodeExe (Join-Path $target 'launcher\glaux.mjs') install
+  & $nodeExe (Join-Path $target 'apps\launcher\glaux.mjs') install
   if ($LASTEXITCODE -ne 0) { Die 'setup failed (see the messages above)' }
 
   if ($env:GLAUX_NO_SHORTCUTS -ne '1') {
     $desktopSource = $env:GLAUX_WINDOWS_DESKTOP_SOURCE
     if (-not $desktopSource -or -not (Test-Path (Join-Path $desktopSource 'install-desktop.ps1'))) {
-      $desktopSource = Join-Path $target 'launcher\windows'
+      $desktopSource = Join-Path $target 'apps\launcher\windows'
     }
     if (Test-Path (Join-Path $desktopSource 'install-desktop.ps1')) {
       & (Join-Path $desktopSource 'install-desktop.ps1') -InstallDir $InstallDir -HomeDir $env:GLAUX_HOME -SourceDir $desktopSource
@@ -215,7 +215,7 @@ try {
     $runtimeTemp = Join-Path $InstallDir 'runtime\temp'
     New-Item -ItemType Directory -Force -Path $runtimeTemp | Out-Null
     $env:TEMP = $runtimeTemp; $env:TMP = $runtimeTemp
-    & $nodeExe (Join-Path $InstallDir 'current\launcher\glaux.mjs') start
+    & $nodeExe (Join-Path $InstallDir 'current\apps\launcher\glaux.mjs') start
     if ($LASTEXITCODE -ne 0) { Die 'Glaux did not start; run glaux doctor' }
   }
   Say ''

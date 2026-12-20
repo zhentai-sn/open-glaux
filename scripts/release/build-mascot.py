@@ -1,7 +1,7 @@
 """Redraw the composer mascot in the 2026-10-24 mark language (heart disc + V notch).
 
 Source of truth for the look: docs/designs/2026-10-24-001-owl-mark-rework.zh-CN.md §5-§6.
-Output: frontend/src/assets/mascot/mascot-<state>.png — one 8-column strip per state,
+Output: apps/frontend/src/assets/mascot/mascot-<state>.png — one 8-column strip per state,
 each frame 32x32, transparent background, three colours only:
 
     1  #7c4dd6  disc / body
@@ -22,7 +22,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "frontend/src/assets/mascot"
+OUT = ROOT / "apps/frontend/src/assets/mascot"
 
 N = 32
 COLS = 8

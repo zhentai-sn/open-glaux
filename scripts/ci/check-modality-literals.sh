@@ -14,9 +14,9 @@
 #   注：fetal_hc 同时是 TaskType 取值，对它的比较不区分模态轴与任务轴，一并计入。
 #
 # 受管范围（规则 9）：
-#   frontend       frontend/src，排除 frontend/src/plugins/
-#   backend        backend/app，排除 backend/app/sources/、backend/app/detectors/
-#   agent-runtime  agent-runtime/src（规则 9 未覆盖，仅报告，不计入门禁总数）
+#   frontend       apps/frontend/src，排除 apps/frontend/src/plugins/
+#   backend        apps/backend/app，排除 apps/backend/app/sources/、apps/backend/app/detectors/
+#   agent-runtime  apps/agent-runtime/src（规则 9 未覆盖，仅报告，不计入门禁总数）
 #   只扫 *.ts / *.tsx / *.py。
 #
 # 排除的文件及理由：
@@ -83,16 +83,16 @@ fi
 list_files() {
   case "$1" in
     frontend)
-      find frontend/src -path frontend/src/plugins -prune -o \
-        -path frontend/src/i18n -prune -o -path frontend/src/test -prune -o \
+      find apps/frontend/src -path apps/frontend/src/plugins -prune -o \
+        -path apps/frontend/src/i18n -prune -o -path apps/frontend/src/test -prune -o \
         -type f \( -name '*.ts' -o -name '*.tsx' \) \
         ! -name '*.test.ts' ! -name '*.test.tsx' -print0 ;;
     backend)
-      find backend/app -path backend/app/sources -prune -o \
-        -path backend/app/detectors -prune -o \
+      find apps/backend/app -path apps/backend/app/sources -prune -o \
+        -path apps/backend/app/detectors -prune -o \
         -type f -name '*.py' ! -name 'test_*.py' ! -name '*_test.py' -print0 ;;
     agent-runtime)
-      find agent-runtime/src -type f \( -name '*.ts' -o -name '*.tsx' \) \
+      find apps/agent-runtime/src -type f \( -name '*.ts' -o -name '*.tsx' \) \
         ! -name '*.test.ts' ! -name '*.test.tsx' -print0 ;;
   esac
 }
@@ -144,8 +144,8 @@ for sec in "${SECTIONS[@]}"; do
 done
 
 echo "模态字面量比较计数（SDD 10 规则 9 / D-14；搜索工具：$TOOL）"
-echo "范围：frontend=frontend/src 除 plugins/；backend=backend/app 除 sources/、detectors/；"
-echo "      agent-runtime=agent-runtime/src（仅报告，不计入门禁总数）"
+echo "范围：frontend=apps/frontend/src 除 plugins/；backend=apps/backend/app 除 sources/、detectors/；"
+echo "      agent-runtime=apps/agent-runtime/src（仅报告，不计入门禁总数）"
 echo
 printf '%-15s %10s %10s %15s %8s\n' literal frontend backend agent-runtime gate
 FRONTEND_TOTAL=0

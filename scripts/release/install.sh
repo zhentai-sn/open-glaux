@@ -159,7 +159,7 @@ fi
 
 # ---------------------------------------------------------------- 5–6. Python, command, start
 step "Setting up Glaux $version"
-"$node_dir/bin/node" "$target/launcher/glaux.mjs" install || die "setup failed (see the messages above)"
+"$node_dir/bin/node" "$target/apps/launcher/glaux.mjs" install || die "setup failed (see the messages above)"
 
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;
@@ -169,7 +169,7 @@ case ":$PATH:" in
 esac
 
 if [ "${GLAUX_NO_START:-0}" != 1 ]; then
-  "$node_dir/bin/node" "$INSTALL_DIR/current/launcher/glaux.mjs" start || die "Glaux did not start; run glaux doctor"
+  "$node_dir/bin/node" "$INSTALL_DIR/current/apps/launcher/glaux.mjs" start || die "Glaux did not start; run glaux doctor"
 fi
 say ""
 say "Done. Commands: glaux start | stop | status | open | update | uninstall | doctor"

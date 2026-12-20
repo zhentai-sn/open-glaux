@@ -22,8 +22,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "frontend/src/components/OwlLogo.tsx"
-ASSETS = ROOT / "launcher/windows"
+SOURCE = ROOT / "apps/frontend/src/components/OwlLogo.tsx"
+ASSETS = ROOT / "apps/launcher/windows"
 
 TILE = "#f0eafc"     # paper plate: readable on light and dark shells
 OWL = "#7c4dd6"      # same purple as the in-app mark
@@ -107,7 +107,7 @@ def to_svg(size: int, cells: dict[tuple[int, int], str]) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" '
         f'viewBox="0 0 {size} {size}" shape-rendering="crispEdges">\n'
-        f"  <!-- Generated from frontend/src/components/OwlLogo.tsx by "
+        f"  <!-- Generated from apps/frontend/src/components/OwlLogo.tsx by "
         f"scripts/release/build-icon.py. -->\n"
         f"{clip}\n" + "\n".join(body) + "\n</svg>\n"
     )
@@ -128,8 +128,8 @@ ico.save(
     sizes=[(s, s) for s in (16, 32, 48, 64, 128, 256)],
 )
 
-render(32, ICON).save(ROOT / "frontend/public/favicon.png")
-render(512, ICON).save(ROOT / "frontend/public/icon-512.png")
+render(32, ICON).save(ROOT / "apps/frontend/public/favicon.png")
+render(512, ICON).save(ROOT / "apps/frontend/public/icon-512.png")
 
 print(f"grid={GRID} cells={len(MASTER)} icon_cells={len(ICON)}")
-print("wrote launcher/windows/{glaux.svg,glaux.png,glaux.ico}, frontend/public/{favicon.png,icon-512.png}")
+print("wrote apps/launcher/windows/{glaux.svg,glaux.png,glaux.ico}, apps/frontend/public/{favicon.png,icon-512.png}")

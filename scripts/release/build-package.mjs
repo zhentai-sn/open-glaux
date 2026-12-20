@@ -1,19 +1,37 @@
 #!/usr/bin/env node
 /**
- * 构建与平台无关的 Glaux 程序包（SDD 24 §7.5）。
+ * 构建与平台无关的 Glaux 程序包（SDD 24 §7.5 / SDD 02 D-8）。
  *
  *   node scripts/release/build-package.mjs [--skip-build] [--out dist/release] [--base-url <Release 下载地址前缀>]
  *
  * 产物：glaux-<版本>.tar.gz、glaux-<版本>.zip、SHA256SUMS；给出 --base-url 时另写 latest.json。
- * 前提：已安装 frontend 与 agent-runtime 的依赖；需要 uv、python3（写 zip）与 tar。
+ * 归档内部采用与源码一致的 apps/ + packages/ 布局，并在根目录附带 launcher/glaux.mjs 转发垫片兼容 v0.5.1 升级。
+ * 前提：已通过 pnpm install 与 uv sync 安装依赖；需要 pnpm、uv、python3（写 zip）与 tar。
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const IS_WIN = process.platform === "win32";
+const PNPM = IS_WIN ? "pnpm.cmd" : "pnpm";
+const LOCAL_UV = join(ROOT, ".tools", "uv", IS_WIN ? "uv.exe" : "uv");
+const UV = process.env.UV_BIN || (existsSync(LOCAL_UV) ? LOCAL_UV : "uv");
+const PYTHON = IS_WIN ? "python" : "python3";
+const TAR = IS_WIN ? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe") : "tar";
+
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const option = (name, fallback) => {
@@ -26,18 +44,27 @@ const OUT = resolve(ROOT, option("--out", "dist/release"));
 const NAME = `glaux-${VERSION}`;
 const STAGE = join(OUT, NAME);
 
+const LOCAL_UV_CACHE = join(ROOT, ".cache", "uv");
 const run = (command, commandArgs, cwd = ROOT) =>
-  execFileSync(command, commandArgs, { cwd, stdio: "inherit", env: { ...process.env, CI: "1" } });
+  execFileSync(command, commandArgs, {
+    cwd,
+    stdio: "inherit",
+    shell: IS_WIN && command.endsWith(".cmd"),
+    env: {
+      ...process.env,
+      CI: "1",
+      ...(!process.env.UV_CACHE_DIR && existsSync(LOCAL_UV_CACHE) ? { UV_CACHE_DIR: LOCAL_UV_CACHE } : {}),
+    },
+  });
 
 if (!flag("--skip-build")) {
-  run("npm", ["run", "build"], join(ROOT, "frontend"));
-  run("npm", ["run", "build"], join(ROOT, "agent-runtime"));
+  run(PNPM, ["-r", "build"], ROOT);
 }
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(STAGE, { recursive: true });
 
-const SKIP = new Set(["__pycache__", ".pytest_cache", ".venv", "node_modules", ".DS_Store"]);
+const SKIP = new Set(["__pycache__", ".pytest_cache", ".venv", "node_modules", ".DS_Store", "tests"]);
 function copy(from, to = from) {
   const source = join(ROOT, from);
   if (!existsSync(source)) throw new Error(`missing ${from}`);
@@ -48,38 +75,67 @@ function copy(from, to = from) {
 }
 
 for (const file of ["VERSION", "LICENSE", "NOTICE", "README.md", "README.zh-CN.md"]) copy(file);
-copy("launcher");
-copy("frontend/dist");
-for (const path of ["dist", "package.json", "package-lock.json", "skills", "agents"]) copy(`agent-runtime/${path}`);
-for (const path of ["app", "pyproject.toml", "uv.lock"]) copy(`backend/${path}`);
-for (const path of ["glaux_core", "pyproject.toml"]) copy(`science-core/${path}`);
-// 带哈希的依赖清单：安装时用 uv pip install --require-hashes，可换 PyPI 镜像而不失校验。
-run("uv", [
-  "export", "--frozen", "--no-dev", "--extra", "video", "--no-emit-project", "--no-header", "--format", "requirements-txt",
-  "-o", join(STAGE, "backend", "requirements.lock.txt"),
-], join(ROOT, "backend"));
+copy("apps/launcher");
+// 兼容转发垫片（SDD 02 D-8）：供 v0.5.1 及旧版安装脚本/glaux update 直接调用 launcher/glaux.mjs。
+mkdirSync(join(STAGE, "launcher"), { recursive: true });
+writeFileSync(
+  join(STAGE, "launcher", "glaux.mjs"),
+  '#!/usr/bin/env node\n// Compatibility forwarding shim (SDD 02 D-8) for v0.5.1 glaux update.\nimport "../apps/launcher/glaux.mjs";\n',
+);
+copy("apps/frontend/dist");
+
+// 生产依赖经 pnpm deploy 以平铺无符号链接模式导出（包含 @glaux/contracts 实体产物），通用于三平台且 Windows 免链接权限解压。
+const stageAgent = join(STAGE, "apps", "agent-runtime");
+run(PNPM, [
+  "--filter", "@glaux/agent-runtime",
+  "--config.node-linker=hoisted",
+  "--config.bin-links=false",
+  "--config.ignore-scripts=true",
+  "--prefer-offline",
+  "deploy", "--prod", "--legacy",
+  stageAgent,
+], ROOT);
+for (const trim of ["src", "tests", "scripts", "tsconfig.json", "tsconfig.test.json", "CHANGELOG.md"]) {
+  rmSync(join(stageAgent, trim), { recursive: true, force: true });
+}
+// @fastify/send 的测试夹具不是运行依赖；其中 Unicode 目录会让部分 Windows tar 报空路径。
+rmSync(join(stageAgent, "node_modules", "@fastify", "send", "test"), { recursive: true, force: true });
+
+for (const path of ["app", "pyproject.toml"]) copy(`apps/backend/${path}`);
+for (const path of ["glaux_core", "pyproject.toml"]) copy(`packages/science-core/${path}`);
+
+// 带哈希的第三方依赖清单（--no-emit-workspace 排除本地工作区成员，安装阶段再以 --no-deps 装入 glaux-core 与 glaux-backend）。
+run(UV, [
+  "export", "--frozen", "--package", "glaux-backend", "--no-dev", "--extra", "video",
+  "--no-emit-workspace", "--no-header", "--format", "requirements-txt",
+  "-o", join(STAGE, "apps", "backend", "requirements.lock.txt"),
+], ROOT);
+
 mkdirSync(join(STAGE, "data", "natural"), { recursive: true });
 for (const file of readdirSync(join(ROOT, "data", "natural"))) copy(`data/natural/${file}`);
 
-// 运行期依赖不含原生扩展（SQLite 用 node:sqlite），一份 node_modules 通用于三平台；
-// --no-bin-links 避免符号链接，Windows 解压不需要创建链接的权限。
-run("npm", ["ci", "--omit=dev", "--ignore-scripts", "--no-bin-links", "--no-audit", "--no-fund"], join(STAGE, "agent-runtime"));
-// @fastify/send 的测试夹具不是运行依赖；其中 Unicode 目录会让部分 Windows tar 报空路径。
-rmSync(join(STAGE, "agent-runtime", "node_modules", "@fastify", "send", "test"), { recursive: true, force: true });
+// 双门禁扫描（SDD 02-D §4.1）：零原生 .node 二进制扩展 + 零符号链接。
 const natives = [];
+const symlinks = [];
 (function scan(dir) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) scan(path);
-    else if (entry.name.endsWith(".node")) natives.push(relative(STAGE, path));
+  for (const entry of readdirSync(dir)) {
+    const path = join(dir, entry);
+    const stat = lstatSync(path);
+    if (stat.isSymbolicLink()) {
+      symlinks.push(relative(STAGE, path));
+      continue;
+    }
+    if (stat.isDirectory()) scan(path);
+    else if (entry.endsWith(".node")) natives.push(relative(STAGE, path));
   }
-})(join(STAGE, "agent-runtime", "node_modules"));
+})(STAGE);
 if (natives.length) throw new Error(`native addons are not portable:\n${natives.join("\n")}`);
+if (symlinks.length) throw new Error(`symlinks are forbidden in release archive:\n${symlinks.join("\n")}`);
 
 const tarball = join(OUT, `${NAME}.tar.gz`);
 const zip = join(OUT, `${NAME}.zip`);
-run("tar", ["-czf", tarball, "-C", OUT, NAME]);
-run("python3", ["-c", `
+run(TAR, ["-czf", tarball, "-C", OUT, NAME]);
+run(PYTHON, ["-c", `
 import os, sys, zipfile
 out, base, name = sys.argv[1], sys.argv[2], sys.argv[3]
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:

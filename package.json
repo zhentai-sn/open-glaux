@@ -1,0 +1,21 @@
+{
+  "name": "glaux-workspace",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "dev:frontend": "pnpm --filter @glaux/frontend dev",
+    "dev:agent-runtime": "pnpm --filter @glaux/agent-runtime dev"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

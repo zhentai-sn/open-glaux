@@ -44,11 +44,11 @@ status: accepted
 | 输入 | 格式与约束 | 使用方 |
 | --- | --- | --- |
 | 根 `VERSION` | UTF-8 单行 SemVer；不得带 `v` 前缀 | 整体发布检查、整体标签 |
-| `frontend/package.json` 的 `version` | JSON 字符串 SemVer | Frontend 发布检查与包元数据 |
-| `backend/pyproject.toml` 的 `project.version` | TOML 字符串 SemVer | Python 构建元数据、Backend 运行时与发布检查 |
-| `agent-runtime/package.json` 的 `version` | JSON 字符串 SemVer | Node 包元数据、健康检查与发布检查 |
-| `science-core/pyproject.toml` 的 `project.version` | TOML 字符串 SemVer | Python 构建元数据、`glaux_core.__version__` 与发布检查 |
-| `package-lock.json` / `uv.lock` | 包管理器生成的版本镜像；不得作为人工修改事实源 | 版本检查只校验其与对应原生清单一致 |
+| `apps/frontend/package.json` 的 `version` | JSON 字符串 SemVer | Frontend 发布检查与包元数据 |
+| `apps/backend/pyproject.toml` 的 `project.version` | TOML 字符串 SemVer | Python 构建元数据、Backend 运行时与发布检查 |
+| `apps/agent-runtime/package.json` 的 `version` | JSON 字符串 SemVer | Node 包元数据、健康检查与发布检查 |
+| `packages/science-core/pyproject.toml` 的 `project.version` | TOML 字符串 SemVer | Python 构建元数据、`glaux_core.__version__` 与发布检查 |
+| 根 `pnpm-lock.yaml` / 根 `uv.lock` | 包管理器生成的统一工作区锁文件；不得作为人工修改事实源 | 版本检查校验 Python 锁镜像一致、TS 工作区成员已登记且子包无残留旧锁文件 |
 | Git 发布目标 | `main` 上的提交、发布范围、目标标签 | 手工发布流程 |
 | 对应 CHANGELOG | `Unreleased` 与带日期版本节 | 发布检查和发布说明 |
 
@@ -60,7 +60,7 @@ status: accepted
 | --- | --- |
 | 当前版本矩阵 | `product`、`frontend`、`backend`、`agent-runtime`、`science-core` 五个 SemVer |
 | Backend `/health.version` | Backend 发行包元数据版本；元数据不可用时为 `unknown` |
-| Agent Runtime `/health.version` | `agent-runtime/package.json` 的版本 |
+| Agent Runtime `/health.version` | `apps/agent-runtime/package.json` 的版本 |
 | `glaux_core.__version__` | science-core 发行包元数据版本；元数据不可用时为 `unknown` |
 | 整体标签 | annotated tag：`v<version>` |
 | 组件标签 | annotated tag：`<component>/v<version>` |
@@ -87,7 +87,7 @@ flowchart TD
 ## 7. 核心规则
 
 - **R1 双层独立**：整体版本表示一套集成验证基线；组件版本表示各组件自身演进。组件发布不自动提升整体版本。
-- **R2 单一事实源**：同一范围只允许修改 §9 指定的事实源；运行时代码必须读取该来源或安装包元数据。`package-lock.json`、`uv.lock` 是包管理器生成镜像，CHANGELOG 的已发布版本是历史记录，二者都不是当前版本事实源。
+- **R2 单一事实源**：同一范围只允许修改 §9 指定的事实源；运行时代码必须读取该来源或安装包元数据。根 `pnpm-lock.yaml`、`uv.lock` 是包管理器生成产物，CHANGELOG 的已发布版本是历史记录，二者都不是当前版本事实源。
 - **R3 SemVer**：所有版本遵循 `MAJOR.MINOR.PATCH`，可使用 SemVer 预发布与构建后缀；事实源不带 `v`。
 - **R4 递增口径**：兼容修复提升 PATCH；新增兼容能力提升 MINOR；`1.0.0` 之后的破坏性变更提升 MAJOR。`0.x` 阶段的破坏性变更至少提升 MINOR，并在日志明确标注。
 - **R5 标签不可变**：正式标签只从 `main` 创建，不移动、不删除后重建；错误通过新 patch 版本修正。
@@ -113,14 +113,14 @@ flowchart TD
 | 范围 | 唯一事实源 | 字段/内容 | 初始值 | 标签 |
 | --- | --- | --- | --- | --- |
 | Product | `/VERSION` | 单行字符串 | `0.1.0` | `v0.1.0` |
-| Frontend | `/frontend/package.json` | `version` | `0.1.0` | `frontend/v0.1.0` |
-| Backend | `/backend/pyproject.toml` | `project.version` | `0.1.0` | `backend/v0.1.0` |
-| Agent Runtime | `/agent-runtime/package.json` | `version` | `0.1.0` | `agent-runtime/v0.1.0` |
-| science-core | `/science-core/pyproject.toml` | `project.version` | `0.1.0` | `science-core/v0.1.0` |
+| Frontend | `/apps/frontend/package.json` | `version` | `0.1.0` | `frontend/v0.1.0` |
+| Backend | `/apps/backend/pyproject.toml` | `project.version` | `0.1.0` | `backend/v0.1.0` |
+| Agent Runtime | `/apps/agent-runtime/package.json` | `version` | `0.1.0` | `agent-runtime/v0.1.0` |
+| science-core | `/packages/science-core/pyproject.toml` | `project.version` | `0.1.0` | `science-core/v0.1.0` |
 
 发布日志路径固定为 `/CHANGELOG.md` 与四个组件目录下的 `CHANGELOG.md`。每份日志保留 `Unreleased`；正式版本标题包含版本号和 ISO 日期 `YYYY-MM-DD`。根日志的整体版本节必须包含上述四个组件及其精确版本。
 
-Frontend、Agent Runtime 的 `package-lock.json` 与 Backend、science-core 的 `uv.lock` 必须随原生清单更新，并由版本检查验证镜像版本一致；不得直接在锁文件中决定版本。`Unreleased` 不重复声明“当前候选版本”，避免形成随开发漂移的人工副本。
+根 `uv.lock` 的 `glaux-backend` 与 `glaux-core` 镜像版本必须随原生清单更新并保持一致；根 `pnpm-lock.yaml` 必须登记工作区成员（`apps/frontend`、`apps/agent-runtime`、`packages/contracts`），且子包目录不得残留旧 `package-lock.json` 或 `uv.lock`（详见 [SDD 02](02-monorepo-workspace/build-test-release.md) §2）。`Unreleased` 不重复声明“当前候选版本”，避免形成随开发漂移的人工副本。
 
 ## 10. 重复执行规则
 

@@ -1,0 +1,43 @@
+{
+  "name": "@glaux/contracts",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared domain, observation, annotation, canvas, and session contracts for Glaux",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./object": {
+      "types": "./dist/object.d.ts",
+      "import": "./dist/object.js"
+    },
+    "./observation": {
+      "types": "./dist/observation.d.ts",
+      "import": "./dist/observation.js"
+    },
+    "./annotation": {
+      "types": "./dist/annotation.d.ts",
+      "import": "./dist/annotation.js"
+    },
+    "./canvas": {
+      "types": "./dist/canvas.d.ts",
+      "import": "./dist/canvas.js"
+    },
+    "./session": {
+      "types": "./dist/session.d.ts",
+      "import": "./dist/session.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "pnpm run typecheck",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

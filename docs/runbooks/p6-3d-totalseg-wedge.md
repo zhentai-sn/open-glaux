@@ -104,8 +104,8 @@ INFO:     Uvicorn running on http://127.0.0.1:8000
 ## 7. 启动前端（`~15 s`）
 
 ```bash
-cd /path/to/open-glaux/frontend
-npm run dev
+cd /path/to/open-glaux
+pnpm --filter @glaux/frontend dev
 ```
 
 应看到：
@@ -139,7 +139,7 @@ VITE v5.4.21  ready in 250 ms
 6. **Reproducibility Dice** → `/volume/{id}/verify` 端点已于 2026-08-16 删除（前端从未接线）；
    要做复现校验直接调内核（reference 仍在 `data/ct/ct_001_ref.nii.gz`）：
    ```bash
-   cd backend && uv run python - <<'EOF'
+   uv run --package glaux-backend python - <<'EOF'
    import nibabel as nib, numpy as np
    from glaux_core.verification.dice import dice_per_class
    from glaux_core.tasks import LIVER_KIDNEY_CLASSES

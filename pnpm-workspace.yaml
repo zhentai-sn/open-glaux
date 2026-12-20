@@ -1,0 +1,6 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "!apps/backend"
+  - "!apps/mcp-server"
+  - "!packages/science-core"

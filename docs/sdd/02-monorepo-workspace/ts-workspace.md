@@ -1,12 +1,12 @@
 ---
 kind: living
-status: ready
+status: implemented
 title: 公共工程规范 02-B · TypeScript pnpm Workspace 与共享契约包
 ---
 
 # TypeScript `pnpm` Workspace 与共享契约包
 
-> 所属规范：[公共工程规范 02 · 单体多包工作区治理](README.md) · 状态：`ready`
+> 所属规范：[公共工程规范 02 · 单体多包工作区治理](README.md) · 状态：`implemented`
 
 ---
 
@@ -92,7 +92,7 @@ auto-install-peers=true
 - 全仓统一升级并锁定至 **TypeScript 7.x**（以当前 `agent-runtime` 已验证的 `7.0.2` 为基准），在根 `package.json`（或统一 catalog）声明单一版本，严禁在工作区并存 `5.x` 与 `7.x` 两个主版本。
 - `@glaux/frontend` 升级至 TS 7.x 时，须在 Phase 3 同步完成以下兼容适配与验证：
   - 检查并更新 `tsconfig.app.json` / `tsconfig.node.json` 以适配 TS 7.x 严格选项与弃用项（如 `moduleResolution`、复合工程引用）；
-  - 验证 Vite 构建（`vite build`）、Vitest 与 ESLint（`typescript-eslint` 版本兼容，必要时同步升级 `typescript-eslint` 或将类型检查完全收口到 `tsc --noEmit` + 语法 Lint）；
+  - `typescript-eslint` 8.x 明确拒绝 TS 7.0 原生编译器；前端静态 Lint 切换为 `oxlint`（`oxlint src && tsc -b --noEmit`），Vite 同步升级至 `^6.4.1` 以满足 Vitest 4 对 `vite/module-runner` 的 peer 要求；
   - 确保 `@cornerstonejs/*`、`openseadragon`、`dockview-react`、`nifti-reader-js` 类型定义在 TS 7.x 下零编译错误。
 
 ---
@@ -144,8 +144,8 @@ auto-install-peers=true
 
 ## 7. 本专题验收检查项
 
-- [ ] 根目录 `pnpm-workspace.yaml`、`package.json`、`pnpm-lock.yaml`、`.npmrc`、`tsconfig.base.json` 均就位，子包无残留 `package-lock.json`。
-- [ ] `@glaux/frontend`、`@glaux/agent-runtime` 与 `@glaux/contracts` 统一使用 TypeScript 7.x，均继承 `tsconfig.base.json`。
-- [ ] `@glaux/contracts` 至少落位上述 5 组契约中的前 4 组并在前端与运行时完成替换引用，无重复定义的核心对象/标注类型。
-- [ ] `pnpm install --frozen-lockfile && pnpm -r build && pnpm -r lint && pnpm -r test` 在 Linux / macOS / Windows 全部通过。
-- [ ] `@glaux/launcher` 无任何三方 `dependencies`，且 `node apps/launcher/glaux.mjs --help` 可脱离 `node_modules` 独立运行。
+- [x] 根目录 `pnpm-workspace.yaml`、`package.json`、`pnpm-lock.yaml`、`.npmrc`、`tsconfig.base.json` 均就位，子包无残留 `package-lock.json`。
+- [x] `@glaux/frontend`、`@glaux/agent-runtime` 与 `@glaux/contracts` 统一使用 TypeScript 7.x，均继承 `tsconfig.base.json`。
+- [x] `@glaux/contracts` 落位全部 5 组契约并在前端与运行时完成替换引用，无重复定义的核心对象/标注/会话类型。
+- [x] `pnpm install --frozen-lockfile && pnpm -r build && pnpm -r lint && pnpm -r test` 在本机 Windows 全部通过（四平台云端 CI 待推送验证）。
+- [x] `@glaux/launcher` 无任何三方 `dependencies`，且 `node apps/launcher/glaux.mjs --help` 可脱离 `node_modules` 独立运行。

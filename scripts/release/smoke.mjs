@@ -98,6 +98,20 @@ if (archive) {
   expect((await fetch(`${base}/api/health`, { headers: auth })).ok, "updated backend restarted successfully");
   const sourcesAfter = await (await fetch(`${base}/api/datasources`, { headers: auth })).json();
   expect(sourcesBefore.every(source => sourcesAfter.some(next => next.id === source.id)), "update preserved uploaded data sources");
+  // SDD 02 D-8：校验归档根 launcher/glaux.mjs 转发垫片可用（兼容 v0.5.1 glaux update）
+  const compatShim = join(installDir, "current", "launcher", "glaux.mjs");
+  expect(existsSync(compatShim), "legacy launcher/glaux.mjs compatibility shim exists");
+  await new Promise((done, reject) => {
+    const child = spawn(process.execPath, [compatShim, "version"], { stdio: ["ignore", "pipe", "inherit"] });
+    let out = "";
+    child.stdout.on("data", (chunk) => { out += String(chunk); });
+    child.once("error", reject);
+    child.once("exit", (code) => {
+      if (code === 0 && out.trim() === version) done();
+      else reject(new Error(`compat shim returned code=${code}, out=${out.trim()}`));
+    });
+  });
+  console.log("ok - legacy launcher/glaux.mjs shim forwards version");
   await run("status");
 }
 await run("doctor");

@@ -1,0 +1,19 @@
+[tool.uv.workspace]
+members = [
+    "apps/backend",
+    "packages/science-core",
+]
+exclude = [
+    "models/*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP"]
+ignore = ["UP042"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "glaux_core", "eval"]

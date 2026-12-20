@@ -59,7 +59,7 @@ status: living
 ## 导入方式二：标注数据集（CLI）
 
 ```bash
-cd backend && uv run python -m app.atlas.cli import-dataset /path/to/dataset --format coco --tags TEM,EDD,GBM --source-name "MN-EDD-v1" --license CC-BY-4.0
+uv run --package glaux-backend python -m app.atlas.cli import-dataset /path/to/dataset --format coco --tags TEM,EDD,GBM --source-name "MN-EDD-v1" --license CC-BY-4.0
 ```
 
 - `--collection 肾脏/膜性肾病/EDD`：归入图册（v1.1，路径式，`/` 分级，缺省根目录 = "未分册"）；页面上传时取当前图册，详情页可改。CLI 导入的案例 `reviewed=true`。
@@ -79,10 +79,10 @@ cd backend && uv run python -m app.atlas.cli import-dataset /path/to/dataset --f
 ## 价值验证脚本（SDD D-17）
 
 ```bash
-cd agent-runtime
+cd apps/agent-runtime
 GLAUX_VLM_PROVIDER=openai-compatible GLAUX_VLM_MODEL=<vision-model> GLAUX_VLM_BASE_URL=http://localhost:11434/v1 GLAUX_VLM_API_KEY=<key-or-placeholder> \
 GLAUX_VLM_CONTEXT_WINDOW=32768 GLAUX_VLM_MAX_TOKENS=1024 \
-npx tsx scripts/atlas-eval.ts --manifest ../eval/tem-edd.json --out ../eval/tem-edd.result.json
+pnpm exec tsx scripts/atlas-eval.ts --manifest ../../eval/tem-edd.json --out ../../eval/tem-edd.result.json
 ```
 
 manifest：`{"query": "…", "tags": ["TEM","EDD"], "items": [{"image": "img/001.png", "gt": [x0,y0,x1,y1]}, …]}`。

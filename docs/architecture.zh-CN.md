@@ -49,7 +49,7 @@ Vite 开发代理：`/api` 转发到 backend（默认 :8000，`GLAUX_BACKEND_POR
 
 ### 生产运行模式（安装版与 `make start`）
 
-规范见 [SDD 24](sdd/feats/24-distribution-install/README.md)。`launcher/glaux.mjs` 启动两个进程，浏览器只访问一个端口（缺省 `127.0.0.1:7410`，`GLAUX_PORT` 可改）：
+规范见 [SDD 24](sdd/feats/24-distribution-install/README.md) 与 [SDD 02](sdd/02-monorepo-workspace/README.md)。`apps/launcher/glaux.mjs` 启动两个进程，浏览器只访问一个端口（缺省 `127.0.0.1:7410`，`GLAUX_PORT` 可改）：
 
 | 进程 | 监听 | 说明 |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Vite 开发代理：`/api` 转发到 backend（默认 :8000，`GLAUX_BACKEND_POR
 
 - 本机安全：agent-runtime 校验 `Host`（回环名加监听端口，否则 421）与 `Origin`（存在时须为回环名，否则 403），开发态同样生效；生产模式另要求会话 Cookie `glaux_session` 或 `X-Glaux-Token`，`/?token=<令牌>` 换取 Cookie。backend 始终校验主机名为回环名。
 - 数据目录：启动器把 `GLAUX_AGENT_DATA_DIR`、`GLAUX_DATASETS_ROOT`、`GLAUX_ATLAS_ROOT`、`GLAUX_MODELS_ROOT` 设到 `GLAUX_HOME`（缺省 `~/.glaux`）下的 `agent/`、`datasets/`、`atlas/`、`models/`；`run/` 存状态与会话令牌，`logs/` 存日志。
-- Windows 桌面：`launcher/windows/desktop.ps1` 提供安装向导与启停控制；桌面图标直接打开控制窗口。`install.json` 持久保存自定义数据目录，`scripts/release/build-windows.ps1` 编译可双击的安装 EXE。
+- Windows 桌面：`apps/launcher/windows/desktop.ps1` 提供安装向导与启停控制；桌面图标直接打开控制窗口。`install.json` 持久保存自定义数据目录，`scripts/release/build-windows.ps1` 编译可双击的安装 EXE。发布归档内同步采用 `apps/` + `packages/` 结构，并在根目录保留 `launcher/glaux.mjs` 兼容转发垫片。
 - 命令：`glaux start | stop | status | open | logs | doctor | update | uninstall | version`。
 
 ### 发行模式开关
@@ -86,22 +86,30 @@ Vite 开发代理：`/api` 转发到 backend（默认 :8000，`GLAUX_BACKEND_POR
 open-glaux/
 ├── README.md / README.zh-CN.md  # 项目介绍（英/中）：定位、领域、当前版本、快速开始
 ├── AGENTS.md / CLAUDE.md        # 编码智能体入口：先读顺序与文档规则（CLAUDE.md 只引入 AGENTS.md）
-├── Makefile                     # 开发编排：install · dev · start/stop（生产模式）· test · lint · version
+├── Makefile                     # 跨语言开发与校验编排：install · dev · start/stop · test · lint · version
+├── package.json / pnpm-workspace.yaml / pnpm-lock.yaml / tsconfig.base.json  # TS pnpm Workspace（TS 7.x）
+├── pyproject.toml / uv.lock / .python-version  # Python uv Workspace（Python 3.12）
 ├── VERSION / CHANGELOG.md       # 产品版本与发布记录（SDD 01 版本治理）
 ├── LICENSE                      # Apache-2.0
 ├── .gitignore / .gitattributes  # 忽略权重与医学影像；跨 WSL/Windows 强制 LF
 │
-├── frontend/                    # React + Vite 前端：Focus（对话）/ Workbench（工作台）双模式，按 edition 裁剪
-├── agent-runtime/               # 参考智能体运行时（Pi Agent Core · Fastify · SSE · 工具 · 连接探测）
-├── backend/                     # FastAPI 薄壳：数据源、任务、标注、上传、图谱；无 LLM SDK
-├── science-core/                # 无头科学内核：读取、标定、分割、检测、测量、验证、产物、记忆 + 任务注册表
-├── launcher/                    # glaux 启动器（Node，无依赖）：生产模式启停、自检、更新、卸载（SDD 24）
+├── apps/                        # 可独立运行的进程与入口应用（SDD 02）
+│   ├── frontend/                #   @glaux/frontend：React + Vite 6 + TS 7 前端查看器与审校画布
+│   ├── agent-runtime/           #   @glaux/agent-runtime：Glaux Agent 本地运行时（Pi · Fastify · SSE）
+│   ├── backend/                 #   glaux-backend：FastAPI 环境与数据面薄壳（无 LLM SDK，workspace 依赖 glaux-core）
+│   ├── launcher/                #   @glaux/launcher：零依赖 Node 启动器与 Windows 桌面入口（SDD 24）
+│   └── mcp-server/              #   [预留包位] L3-A 外部智能体 MCP 与画布适配层（仅占位）
+│
+├── packages/                    # 供 apps 复用的内部共享库与契约包（SDD 02）
+│   ├── contracts/               #   @glaux/contracts：跨端对象、观测、标注、画布控制与会话契约
+│   └── science-core/            #   glaux-core：无头科学内核（读取、标定、分割、检测、测量、验证、任务注册表）
 │
 ├── scripts/
-│   ├── dev/                     #   本地联调脚本（run-backend、restart-backend、run-agent-runtime、health）+ 归档的一次性脚本
+│   ├── ci/                      #   门禁脚本：模态字面量检查、跨包依赖方向检查（check-workspace-deps.mjs）
+│   ├── dev/                     #   本地联调脚本（run-backend、restart-backend、run-agent-runtime、health）+ 归档脚本
 │   ├── eval/                    #   视频评测数据准备（TennisTV 下载与切片）
-│   ├── release/                 #   平台无关程序包、一键安装器与安装冒烟脚本
-│   ├── version_matrix.py        #   版本矩阵检查（SDD 01）
+│   ├── release/                 #   平台无关程序包（pnpm deploy + uv export）、一键安装器与冒烟脚本
+│   ├── version_matrix.py        #   版本矩阵与根锁文件检查（SDD 01 / SDD 02）
 │   └── test_version_matrix.py   #   上述检查的用例（make test-version）
 │
 ├── .github/workflows/           # 跨平台 CI、Release 打包与 Pages 发布
@@ -131,13 +139,13 @@ open-glaux/
 
 ## 各组件详述
 
-### `frontend/` — React + Vite 前端
+### `apps/frontend/` — React + Vite 前端
 
 图像与视频分析的前端：与智能体对话、查看图像、核对每一步结果。
 
 | 关键点 | 说明 |
 | --- | --- |
-| 技术栈 | React 18, TypeScript 5, Vite 5, Zustand（状态）, Vitest + Testing Library |
+| 技术栈 | React 18, TypeScript 7 (`tsconfig.base.json`), Vite 6, oxlint, Zustand, Vitest + Testing Library；共享契约来自 `@glaux/contracts` |
 | 图像库 | Cornerstone.js 3（体积/标注）, OpenSeadragon（WSI 深度缩放）, nifti-reader-js |
 | 布局 | dockview-react（面板拖拽）；`App.tsx` 按 `edition.ts` 在 `ChatShell`（chat）与 `ResearchApp`（full）之间二选一 |
 | 状态（`store/session.ts`） | 唯一观测焦点 `focus: Focus \| null`（`object_id` / `kind` / `index` / `region`），只经 `setFocus` / `setIndex` / `setRegion` 写入；对象表 `objects: Record<modality, ObjectMeta[]>`（缺键 = 未加载，空数组 = 已加载为空）；`activeObject(s)` / `objectsOf(s, m)` 派生。`modality`、`activeModel` 初始为 `null`（SDD 10） |
@@ -154,13 +162,13 @@ open-glaux/
 | 国际化 | 中/英双语（`src/i18n/`） |
 | 安全 | 自定义 Vite 插件向 index.html 注入 CSP meta（开发放行 HMR 所需 inline，生产收紧 script-src 'self'） |
 
-### `agent-runtime/` — 参考智能体运行时
+### `apps/agent-runtime/` — Glaux Agent 运行时
 
 基于 `@earendil-works/pi-agent-core` 的 Fastify 服务，是唯一与模型通信的进程。
 
 | 关键点 | 说明 |
 | --- | --- |
-| 技术栈 | Node.js ≥ 22.19（镜像用 node:24）, TypeScript, Fastify 5, Vitest |
+| 技术栈 | Node.js ≥ 22.19（镜像用 node:24）, TypeScript 7, Fastify 5, Vitest；共享契约来自 `@glaux/contracts` |
 | 端点 | `/agent-api/v1/health`；会话 CRUD 与命令/SSE；交互请求回复 `POST /sessions/{id}/interactions/{request_id}`（SDD 15 §9.4）；Skills、模板、`GLAUX.md` 的管理与系统提示词预览（`/resources`、`/skills/*`、`/prompts/*`、`/instructions/*`、`POST /sessions/{id}/system-prompt`，SDD 17 §9.2；工具目录与分段预览见 SDD 19 §9）；运行轨迹、单次请求上下文与会话统计（`GET /sessions/{id}/trajectory`、`GET /sessions/{id}/trajectory/requests/{item_id}`、`GET /sessions/{id}/stats`，SDD 21 §9）；`connection/test\|models`；`atlas/describe` |
 | 会话绑定项目 | `POST /sessions` 接受 `project_id`，写入 Pi 会话 `metadata.glaux_project_id`，创建后不可改；未归属会话不写 metadata。`SessionView` / `SessionListItem` 带 `project_id`；空会话按 `project_id`（含 `null`）各复用一个；同 `session_id` 换 `project_id` 返回 409 `idempotency_conflict`。`glaux_session_meta` 表不存项目（SDD 13 §7.6） |
 | 源码分区 | `transport/`（路由、SSE broker）、`pi/`（harness、工具、vision）、`plugins/`（插件契约、登记表、钩子组合器，SDD 15）、`interaction/`（交互请求表与 `ask_user`，SDD 15）、`permission/`（权限判定、设置文件、会话授权，SDD 15）、`budget/`（运行预算，SDD 15）、`workspace/`（工作目录、会话工作区、路径范围、`bash` 环境变量白名单，SDD 16）、`resources/`（Skills、模板、`GLAUX.md`、子智能体定义的加载与读写，SDD 17、SDD 18）、`subagents/`（子智能体运行与并发槽位，SDD 18）、`i18n/`（系统提示词与工具定义的语言，SDD 20）、`trajectory/`（请求头与模型调用的采集、运行轨迹投影与请求重建，SDD 21）、`observation/`（统一取帧与坐标换算）、`packs/`（可选模型组件就绪状态查询，SDD 25）、`atlas/`、`annotation/`、`security/`、`storage/` |
@@ -189,14 +197,14 @@ open-glaux/
 
 项目越界判定（`pi/tools/project-guard.ts` 的 `ProjectScope`，由 `permission` 插件调用，SDD 13 §7.8 规则 4）：标为 `projectScoped` 的 `run_task`、`view_current_image`、`locate_roi`、`segment_region`、`propose_annotation` 与两个视频工具执行前，经 backend `GET /objects/{id}` 与 `GET /datasources` 核对对象所属数据源的 `project_id` 与会话一致（未归属会话要求为空），参数显式给出的对象 id 一并校验；不一致时拦截调用、理由以工具错误返回模型，查询结果在一个命令内缓存。权限规则与预算读用户级 `~/.glaux/settings.json`（`GLAUX_HOME` 可改目录）与项目级 `<项目>/.glaux/settings.json`；判定与授权写入会话审计记录，运行中先入队、命令结束时写入。`consult_atlas` 查全局图谱，不经守卫。backend 地址取 `GLAUX_BACKEND_URL`（缺省 `http://127.0.0.1:8000`），须指向本机回环地址，否则 `/projects*` 返回 403。
 
-### `backend/` — FastAPI 薄壳
+### `apps/backend/` — FastAPI 薄壳
 
 把 REST 端点桥接到 science-core 与隔离模型：既是前端查看器的数据面，也是 `run_task` 的执行面。
 
 | 关键点 | 说明 |
 | --- | --- |
-| 技术栈 | Python ≥ 3.12, FastAPI, Pydantic, uv；**不含任何 LLM SDK** |
-| 路由 | 十组：数据源与查看器数据、任务执行与测量、能力清单、标注（SDD 04；含度量与 `/annotations/summary`，SDD 23）、标签目录 `/labels`（SDD 23）、上传（SDD 08）、图谱（SDD 03）、目录浏览 `/fs`、项目 `/projects`（SDD 13）、可选模型组件 `/packs`（SDD 25；`/packs/detect-yoloe/infer` 额外接受 `classes`/`conf`，走常驻 worker，SDD 26）。端点清单以 `backend/app/routers/` 和运行时的 `/docs` 为准 |
+| 技术栈 | Python 3.12 (`uv` workspace), FastAPI, Pydantic；通过工作区依赖正式引入 `glaux-core`，无 `sys.path` 注入，**不含任何 LLM SDK** |
+| 路由 | 十组：数据源与查看器数据、任务执行与测量、能力清单、标注（SDD 04；含度量与 `/annotations/summary`，SDD 23）、标签目录 `/labels`（SDD 23）、上传（SDD 08）、图谱（SDD 03）、目录浏览 `/fs`、项目 `/projects`（SDD 13）、可选模型组件 `/packs`（SDD 25；`/packs/detect-yoloe/infer` 额外接受 `classes`/`conf`，走常驻 worker，SDD 26）。端点清单以 `apps/backend/app/routers/` 和运行时的 `/docs` 为准 |
 | 数据源 | 运行时注册表（`datasource_registry.py`）：`GLAUX_DEV_MODE=1` 为开发者模式（内置源实时视图 + `synthetic-us` / `synthetic-hc` 合成源），缺省 0 为产品模式（只有导入源）；`resolve_object` 是对象 id 的唯一解析入口，未知 id 一律 404。`DataSource.origin` 取 `builtin` / `imported` / `connector` / `project`，`project_id` 为空即「未归属」；注册表读写与落盘共用一把 `RLock` |
 | 项目（SDD 13） | 项目 = 后端文件系统上的一个目录，`project_id = "prj-" + sha1(规范化路径)[:8]`，重复登记幂等；登记不扫描目录。文件被打开时按「目录 + 模态」登记 `origin=project` 的数据源（id `psrc-<sha1(目录\0模态)[:8]>`），依据 `SOURCES[*].formats` 后缀与魔数和 `Source.object_id_for`；`natural_image`、`video`、`ct_abdomen`、`pathology` 均参与按需识别。项目源登记即 `active`，标定以对象级为准，对象缺标定时依赖标定的任务 422。移除项目连带注销其数据源，不删磁盘文件。浏览器上传可带 `project_id`，文件仍落 `GLAUX_DATASETS_ROOT/uploads/` |
 | 项目端点 | `GET /fs/roots`（主目录、`GLAUX_DATASETS_ROOT`、WSL 下各 `/mnt/<盘符>`）、`GET /fs/dirs?path=`（只列子目录）；`GET/POST /projects`、`DELETE /projects/{id}`、`GET /projects/{id}/entries?path=`（列一层，按后缀给候选模态）、`POST /projects/{id}/objects`（按需打开，返回 `ObjectMeta`）、`GET /projects/{id}/text?path=&start_line=&max_lines=&max_bytes=`（只读文本，按内容判定编码，隐藏路径与二进制拒绝，SDD 14）。entries / objects / text 的错误体为 `{detail: {code, message}}`，`code` 取 `project_not_found`、`not_found`、`outside_project`、`hidden_path`、`not_directory`、`not_file`、`unsupported_format`、`corrupt`、`binary` |
@@ -211,7 +219,7 @@ open-glaux/
 | 图谱（Atlas） | `app/atlas/`：LanceDB 案例表（JSON 列 + ngram FTS）与 sha256 寻址图像目录（`GLAUX_ATLAS_ROOT`，默认 `~/glaux_atlas`）；PyMuPDF / httpx+bs4 抽图；`python -m app.atlas.cli import-dataset` 批量导入 COCO/YOLO/LabelMe |
 | 测试 | pytest + httpx |
 
-### `science-core/` — 无头科学内核
+### `packages/science-core/` — 无头科学内核
 
 纯计算实现，不含 HTTP，被 backend import。
 

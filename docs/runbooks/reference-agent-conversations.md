@@ -207,7 +207,7 @@ CT、WSI 在界面中只经打开项目接入；导入面板只有浏览器上�
 4. 启动 Runtime 并调用健康检查；打开会话确认标题、权限、活动消息路径和归档状态。
 
 不要只恢复其中一个数据库，也不要直接编辑或查询 Pi SQLite 的内部表。锁定版本恢复使用
-`cd agent-runtime && npm ci`，随后运行 `npm test` 验证 migration/reopen 兼容性。
+`pnpm install --frozen-lockfile`，随后运行 `pnpm --filter @glaux/agent-runtime test` 验证 migration/reopen 兼容性。
 
 ## 7. 常见故障
 
@@ -241,8 +241,7 @@ Runtime 异常退出时，只恢复 Pi 已提交的 entry；未提交的流式 t
 
 ```bash
 make test
-cd agent-runtime && npm run build
-cd frontend && npm run build
+pnpm -r build
 ```
 
 安全验证使用假凭据并扫描数据库、Pi custom entries、SSE/HTTP 快照和脱敏日志。不要在自动测试中使用

@@ -44,11 +44,12 @@ env/
 *.pt
 *.pth
 
-# Node / 前端
+# Node / 前端 / 工作区构建产物
 node_modules/
-frontend/dist/
-agent-runtime/dist/
-agent-runtime/coverage/
+apps/*/dist/
+packages/*/dist/
+apps/*/coverage/
+packages/*/coverage/
 *.tsbuildinfo
 npm-debug.log*
 .eslintcache

@@ -1,12 +1,12 @@
 ---
 kind: living
-status: ready
+status: implemented
 title: 公共工程规范 02-A · Python uv Workspace 契约
 ---
 
 # Python `uv` Workspace 契约
 
-> 所属规范：[公共工程规范 02 · 单体多包工作区治理](README.md) · 状态：`ready`
+> 所属规范：[公共工程规范 02 · 单体多包工作区治理](README.md) · 状态：`implemented`
 
 ---
 
@@ -124,7 +124,7 @@ glaux-core = { workspace = true }
 
 ## 7. 本专题验收检查项
 
-- [ ] 根目录仅存一份 `uv.lock`，`apps/backend/` 与 `packages/science-core/` 无残留 `uv.lock` 或独立 `.venv/`。
-- [ ] `apps/backend/app/config.py` 不再包含 `sys.path` 修改代码；在任意工作目录运行 `uv run python -c "import glaux_core; print(glaux_core.__version__)"` 返回正确 SemVer。
-- [ ] `uv export --frozen --package glaux-backend --no-dev --extra video --no-emit-workspace` 生成的清单不含 `-e` 或本地相对路径，且可被 `uv pip install --require-hashes` 无报错消费。
-- [ ] `uv run --frozen ruff check apps/backend packages/science-core` 与两组 `pytest` 全部通过。
+- [x] 根目录仅存一份 `uv.lock`，`apps/backend/` 与 `packages/science-core/` 无残留 `uv.lock` 或独立 `.venv/`。
+- [x] `apps/backend/app/config.py` 不再包含 `sys.path` 修改代码；在任意工作目录运行 `uv run python -c "import glaux_core; print(glaux_core.__version__)"` 返回正确 SemVer。
+- [x] `uv export --frozen --package glaux-backend --no-dev --extra video --no-emit-workspace` 生成的清单不含 `-e` 或本地相对路径，且可被 `uv pip install --require-hashes` 无报错消费。
+- [x] `uv run --frozen ruff check apps/backend packages/science-core` 与两组 `pytest` 全部通过。
